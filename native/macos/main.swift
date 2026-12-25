@@ -161,7 +161,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let url = Bundle.main.url(forResource: "StatusIcon", withExtension: "svg"), let img = NSImage(contentsOf: url) {
             img.isTemplate = true
-            img.size = NSSize(width: 16, height: 16)
+            img.size = NSSize(width: 18, height: 18)
             status.button?.image = img
         } else {
             status.button?.title = "◐"
@@ -266,8 +266,9 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
 
     static let splash = """
     <html><body style="margin:0;height:100vh;display:grid;place-items:center;background:#fbfbfa;font:14px -apple-system,system-ui;color:#8a8a8a">
-    <div>Starting Full Circle</div></body></html>
+    <style>svg{display:block;height:44px;margin:0 auto 16px;color:#111}</style><div>\(mark)Starting Full Circle</div></body></html>
     """
+    static let mark = Bundle.main.resourceURL.flatMap { try? String(contentsOf: $0.appendingPathComponent("server/icons/full-circle.svg"), encoding: .utf8) } ?? ""
 }
 
 /** macOS privacy state for the Grant Access screen, exposed to the web UI as window.ocNative. */

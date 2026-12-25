@@ -1,4 +1,5 @@
 // Plain HTML for the account web pages. The passkey RP ID is this deployment's .convex.site host.
+import { SYMBOL, WORDMARK } from "./brand";
 import { esc } from "./lib";
 
 const CSS = `
@@ -6,7 +7,7 @@ const CSS = `
 @media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1d1d1b;--fg:#f2f0ea;--mute:#9c988f;--line:#2e2d2a;--btn:#f2f0ea;--btnfg:#141413;--bad:#f97066}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px}
 main{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px}
-h1{font-size:19px;margin:0 0 4px;font-weight:600}p{margin:0 0 16px;color:var(--mute)}.brand{font-size:13px;color:var(--mute);margin-bottom:18px;letter-spacing:.01em}
+h1{font-size:19px;margin:0 0 4px;font-weight:600}p{margin:0 0 16px;color:var(--mute)}.brand{display:flex;align-items:center;gap:7px;margin-bottom:22px}.brand svg{height:24px}.brand svg+svg{height:19px}
 button{width:100%;height:40px;border-radius:9px;border:1px solid var(--btn);background:var(--btn);color:var(--btnfg);font:inherit;font-weight:500;cursor:pointer}
 button.ghost{background:transparent;color:var(--fg);border-color:var(--line)}button.danger{background:transparent;color:var(--bad);border-color:var(--line)}
 button:disabled{opacity:.5;cursor:default}input{width:100%;height:40px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;padding:0 12px;margin-bottom:10px}
@@ -15,11 +16,13 @@ button:disabled{opacity:.5;cursor:default}input{width:100%;height:40px;border-ra
 .msg{min-height:20px;font-size:13px;color:var(--mute);margin-top:12px}.msg.bad{color:var(--bad)}label{font-size:13px;color:var(--mute);display:block;margin-bottom:6px}
 `;
 
+const BRAND = `<div class="brand" role="img" aria-label="Full Circle">${SYMBOL}${WORDMARK}</div>`;
+
 export function page(title: string, body: string, data: Record<string, string> = {}) {
   const attrs = Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · Full Circle</title><meta name="robots" content="noindex"><style>${CSS}</style></head>
-<body${attrs}><main><div class="brand">Full Circle</div>${body}<div class="msg" id="msg" role="status"></div></main><script src="/app.js"></script></body></html>`;
+<body${attrs}><main>${BRAND}${body}<div class="msg" id="msg" role="status"></div></main><script src="/app.js"></script></body></html>`;
 }
 
 export function signInPanel(mail: boolean, intro: string) {
@@ -99,6 +102,6 @@ on("magic", async () => { const e = $("email").value.trim(); if (!e) throw new E
 on("usemagic", async () => { const r = await post("/auth/magic/use", { token: document.body.dataset.token }); location.href = r.next || "/"; });
 on("signout", async () => { await post("/auth/signout"); reload(); });
 on("delete", async () => { if (!confirm("Delete your account? This removes your sign-in, Mac list and settings backup. Data on your Macs is not touched.")) return; await post("/auth/delete"); reload(); });
-on("approve", async () => { await post("/auth/device/approve", { userCode: document.body.dataset.code, approve: true }); document.querySelector("main").innerHTML = '<div class="brand">Full Circle</div><h1>Done</h1><p>Your Mac is signed in. You can close this tab and go back to Full Circle.</p>'; });
-on("deny", async () => { await post("/auth/device/approve", { userCode: document.body.dataset.code, approve: false }); document.querySelector("main").innerHTML = '<div class="brand">Full Circle</div><h1>Denied</h1><p>That Mac was not signed in.</p>'; });
+on("approve", async () => { await post("/auth/device/approve", { userCode: document.body.dataset.code, approve: true }); document.querySelector("main").innerHTML = document.querySelector(".brand").outerHTML + '<h1>Done</h1><p>Your Mac is signed in. You can close this tab and go back to Full Circle.</p>'; });
+on("deny", async () => { await post("/auth/device/approve", { userCode: document.body.dataset.code, approve: false }); document.querySelector("main").innerHTML = document.querySelector(".brand").outerHTML + '<h1>Denied</h1><p>That Mac was not signed in.</p>'; });
 })();`;

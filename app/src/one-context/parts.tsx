@@ -1,5 +1,6 @@
 import { cx } from "@/utils/cx";
 import { ICONS, type CatalogItem, type IconId } from "./data";
+import symbolSvg from "./brand/symbol.svg?raw";
 import wordmarkSvg from "./brand/wordmark.svg?raw";
 
 /** Official brand icon. App icons ship their own tile; bare logos get a white one. */
@@ -33,34 +34,24 @@ export function CatalogIcon({ item, size = 32, className }: { item: CatalogItem;
   );
 }
 
-/** Full Circle wordmark (outlined by scripts/wordmark.py, a stand-in until there is a drawn one). Height sets size; color follows text. */
-export function Wordmark({ height = 16, className }: { height?: number; className?: string }) {
+/** Drawn logo art, made by scripts/brand.py. Height sets size; color follows text, so it turns white in dark mode. */
+function Art({ svg, height, className, label }: { svg: string; height: number; className?: string; label?: string }) {
   return (
     <span
-      aria-label="Full Circle"
-      role="img"
+      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
       className={cx("inline-flex shrink-0 text-text-primary [&>svg]:h-full [&>svg]:w-auto", className)}
       style={{ height }}
-      dangerouslySetInnerHTML={{ __html: wordmarkSvg }}
+      dangerouslySetInnerHTML={{ __html: svg }}
     />
   );
 }
 
-/** Full lockup: wordmark at 0.45x the mark, gap 0.2x. */
+/** Full Circle lockup: the spiral, then the wordmark at 0.8x with a 0.3x gap, as on the site. */
 export function Lockup({ size = 28, className }: { size?: number; className?: string }) {
   return (
-    <span className={cx("inline-flex items-center", className)} style={{ gap: size * 0.2 }}>
-      <Mark size={size} />
-      <Wordmark height={size * 0.45} />
+    <span className={cx("inline-flex items-center", className)} style={{ gap: size * 0.3 }}>
+      <Art svg={symbolSvg} height={size} />
+      <Art svg={wordmarkSvg} height={size * 0.8} label="Full Circle" />
     </span>
-  );
-}
-
-/** Full Circle mark: a ring with one piece cut free. */
-export function Mark({ size = 20 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className="shrink-0 text-text-primary">
-      <path fill="currentColor" d="M19.577 18.526A10 10 0 1 1 19.577 5.474L15.607 8.254A5.2 5.2 0 1 0 15.607 15.746ZM20.724 7.112A10 10 0 0 1 20.724 16.888L16.754 14.108A5.2 5.2 0 0 0 16.754 9.892Z" />
-    </svg>
   );
 }

@@ -38,8 +38,6 @@ SOFTWARE.
   Font License 1.1.
 - [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), Copyright 2020 The JetBrains Mono
   Project Authors, SIL Open Font License 1.1.
-- The wordmark is outlined from [Goldman](https://github.com/google/fonts/tree/main/ofl/goldman),
-  SIL Open Font License 1.1.
 
 The license text is at <https://openfontlicense.org>.
 

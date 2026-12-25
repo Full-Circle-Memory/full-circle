@@ -169,7 +169,7 @@ export function LiveWindow({ native = false, className }: { native?: boolean; cl
             <Lockup size={22} />
           </button>
           {inChat && st && !showSetup && (
-            <div className={cx("flex items-center gap-1", native ? "ms-[66px]" : "ms-[122px]")}>
+            <div className={cx("flex items-center gap-1", native ? "ms-[57px]" : "ms-[113px]")}>
               <ChatsMenu st={st} />
               {route.id && newChat}
             </div>

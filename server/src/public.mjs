@@ -345,7 +345,7 @@ function icon(id, cls = "") {
   }
   return pics.get(key) ? `<img class="${cls}" src="${pics.get(key)}" alt="">` : `<b class="${cls}"></b>`;
 }
-const MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.577 18.526A10 10 0 1 1 19.577 5.474L15.607 8.254A5.2 5.2 0 1 0 15.607 15.746ZM20.724 7.112A10 10 0 0 1 20.724 16.888L16.754 14.108A5.2 5.2 0 0 0 16.754 9.892Z"/></svg>';
+const MARK = fs.readFileSync(path.join(ICONS, "full-circle.svg"), "utf8").replace("<svg", '<svg aria-hidden="true"');
 const logo = (r) => `<div class="logos">${r.app === "computer" ? "" : icon(r.client, "app")}${MARK}</div>`;
 
 const CSS = `

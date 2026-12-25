@@ -28,8 +28,9 @@ h3 { font-size: 30px; line-height: 1.1; letter-spacing: -.037em }
 /* Nav and footer */
 nav, footer { display: flex; align-items: center; gap: 32px; padding: 25px 0; font-size: 16px; font-weight: 560 }
 .brand, .git, .cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px }
-.brand { margin-right: auto; gap: 6px; font-size: 24px; font-weight: 720; letter-spacing: -.043em; white-space: nowrap }
-.brand img { width: 37px }
+.brand { margin-right: auto; gap: 9px; white-space: nowrap }
+.brand .mark { height: 30px }
+.brand .word { height: 24px }
 .git img { width: 21px; border-radius: 50% }
 nav a:not(.brand, .cta):hover, footer a:not(.brand):hover { text-decoration: underline; text-underline-offset: 5px }
 nav a[aria-current=page] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px }
@@ -196,8 +197,9 @@ details:first-child summary { padding-top: 8px }
   .wide { width: 90% }
   .how-link, .git span { display: none }
   nav { padding: 18px 0; gap: 18px }
-  .brand { font-size: 20px; gap: 4px }
-  .brand img { width: 30px }
+  .brand { gap: 7px }
+  .brand .mark { height: 26px }
+  .brand .word { height: 21px }
   .git img { width: 24px }
   nav .cta { height: 42px; padding: 0 16px; font-size: 15px }
   .hero { padding: 34px 0 64px }
@@ -246,8 +248,8 @@ details:first-child summary { padding-top: 8px }
 }
 @media (max-width: 570px) {
   header nav { width: 92%; gap: 8px }
-  nav .brand { font-size: 17px }
-  nav .brand img { width: 24px }
+  nav .brand .mark { height: 22px }
+  nav .brand .word { height: 18px }
   nav a { font-size: 14px }
   nav .cta { height: 40px; padding: 0 11px; font-size: 14px; letter-spacing: -.04em }
   h1 { font-size: 16.4vw; line-height: .94 }
@@ -267,7 +269,7 @@ details:first-child summary { padding-top: 8px }
 }
 @media (max-width: 379px) {
   nav .price-link { display: none }
-  nav .brand img { display: none }
+  nav .brand .mark { display: none }
   .read { font-size: 14px; gap: 8px; padding: 0 12px }
   .apps li { line-height: 1.15; text-align: center; white-space: normal }
   .apps img { width: 56px; height: 56px }

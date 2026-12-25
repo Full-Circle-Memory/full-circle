@@ -1,4 +1,9 @@
-# Full Circle
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="design/brand/logo-white.svg">
+    <img src="design/brand/logo.svg" alt="Full Circle" height="56">
+  </picture>
+</h1>
 
 One memory for your AIs. Connect your sources once and stop repeating yourself.
 

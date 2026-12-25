@@ -13,7 +13,7 @@ cp -R "$root/server/src" "$root/server/bin" "$root/server/icons" "$root/server/p
 swiftc -O -target arm64-apple-macos13.0 -o "$out/Contents/MacOS/OneContext" "$here/main.swift"
 swiftc -O -target arm64-apple-macos13.0 -o "$out/Contents/MacOS/octool" "$here/octool.swift"
 cp "$NODE" "$out/Contents/MacOS/node"
-cp "$here/AppIcon.icns" "$here/StatusIcon.svg" "$out/Contents/Resources/"
+cp "$here/AppIcon.icns" "$here/Assets.car" "$here/StatusIcon.svg" "$out/Contents/Resources/"
 cat > "$out/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -23,6 +23,7 @@ cat > "$out/Contents/Info.plist" <<PLIST
   <key>CFBundleIdentifier</key><string>com.onecontext.app</string>
   <key>CFBundleExecutable</key><string>OneContext</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundleIconName</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>0.5</string>
   <key>CFBundleVersion</key><string>5</string>
