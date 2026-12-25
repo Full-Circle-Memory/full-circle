@@ -1,0 +1,16 @@
+{
+  "name": "one-context-server",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "version": "0.5.0",
+  "type": "module",
+  "description": "Full Circle local daemon: connectors, SQLite + FTS5 store, REST API, per-AI MCP endpoint.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=../.env --disable-warning=ExperimentalWarning src/main.mjs",
+    "dev": "OC_DEV=1 OC_DATA_DIR=${OC_DATA_DIR:-$HOME/Library/Application\\ Support/One\\ Context} node --env-file-if-exists=../.env --disable-warning=ExperimentalWarning --watch src/main.mjs",
+    "test": "OC_KEYCHAIN_DIR=${OC_KEYCHAIN_DIR:-$(mktemp -d)} node --disable-warning=ExperimentalWarning --test 'test/*.test.mjs'"
+  }
+}

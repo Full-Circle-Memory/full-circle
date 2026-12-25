@@ -1,0 +1,9 @@
+:root {
+  --desk:#E9E6DF; --paper:#FBFAF7; --paper-2:#F4F2EC;
+  --ink:#1A1A17; --ink-2:#3D3C37; --muted:#7A776E;
+  --line:#E6E2D9; --line-2:#D8D3C7;
+  --ok:#2F5D4A; --ok-bg:#E8F0EB; --warn:#A5561C;
+  --sans:"Inter",-apple-system,system-ui,sans-serif;
+  --serif:"Newsreader",Georgia,serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}

@@ -1,0 +1,18 @@
+{
+  "name": "one-context",
+  "productName": "Full Circle",
+  "license": "AGPL-3.0-only",
+  "version": "1.0.0",
+  "description": "Full Circle: a Mac app that lets the AIs you pick read the apps you choose.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "three": "^0.188.0"
+  }
+}

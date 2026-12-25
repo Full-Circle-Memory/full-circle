@@ -1,0 +1,16 @@
+{
+  "name": "one-context-account",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Optional hosted accounts for Full Circle (Convex). Never stores context data.",
+  "scripts": {
+    "dev": "convex dev",
+    "deploy": "convex deploy"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^14.2.1",
+    "convex": "^1.52.0"
+  }
+}

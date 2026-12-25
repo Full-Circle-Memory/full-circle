@@ -1,0 +1,277 @@
+@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url(fonts/Inter-100-900-latin.woff2) format("woff2") }
+:root {
+  --sun: #ffdf38;
+  --sky: #c6e6ff;
+  --leaf: #a5dc9d;
+  --pink: #ffb6cb;
+  --peach: #ffc08a;
+  --ink: #10100e;
+  --soft: #50504c;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p, ul, ol { margin: 0; padding: 0 }
+ul, ol { list-style: none }
+body { color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-size: 18px; letter-spacing: -.025em }
+a { color: inherit; text-decoration: none }
+button { font: inherit; letter-spacing: inherit; border: none; color: inherit; background: none }
+button, summary { cursor: pointer }
+:focus-visible { outline: 3px solid #145dd1; outline-offset: 4px }
+img { display: block }
+.wide { width: min(90%, 1280px); margin-inline: auto }
+h1, h2, h3 { font-weight: 690; line-height: 1; letter-spacing: -.05em; text-wrap: balance }
+h1 { font-size: min(9.45vw, 145px); font-weight: 720; letter-spacing: -.044em }
+h2 { font-size: clamp(50px, 5.3vw, 80px) }
+h3 { font-size: 30px; line-height: 1.1; letter-spacing: -.037em }
+.lead { font-size: clamp(19px, 1.67vw, 25px); line-height: 1.35; font-weight: 480; letter-spacing: -.031em; text-wrap: balance }
+.note { font-size: 16px; font-weight: 500; letter-spacing: -.015em }
+
+/* Nav and footer */
+nav, footer { display: flex; align-items: center; gap: 32px; padding: 25px 0; font-size: 16px; font-weight: 560 }
+.brand, .git, .cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px }
+.brand { margin-right: auto; gap: 6px; font-size: 24px; font-weight: 720; letter-spacing: -.043em; white-space: nowrap }
+.brand img { width: 37px }
+.git img { width: 21px; border-radius: 50% }
+nav a:not(.brand, .cta):hover, footer a:not(.brand):hover { text-decoration: underline; text-underline-offset: 5px }
+nav a[aria-current=page] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px }
+.cta { height: 46px; padding: 0 22px; border-radius: 100px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 590; letter-spacing: -.03em; white-space: nowrap; transition: transform .2s }
+.cta:hover { transform: translateY(-2px) }
+.cta.light { background: #fff; color: var(--ink) }
+.cta.big { height: 60px; padding: 0 32px; font-size: 20px }
+footer { padding: 50px 0 }
+
+/* Hero */
+header, .hero { background: var(--sun) }
+.hero { text-align: center; padding: clamp(48px, 4.6vw, 80px) 0 clamp(85px, 7.5vw, 130px) }
+.hero .lead { margin: 24px auto 28px }
+.hero .note { margin-top: 14px }
+.story { width: min(85%, 1210px); margin: clamp(48px, 4.2vw, 80px) auto 0; display: grid; grid-template-columns: 24% 44% 24%; justify-content: space-between; align-items: center; font-size: min(1.46vw, 21px); text-align: left }
+.chat, .scrap { box-shadow: 0 1.3em 2em -.94em #68480030, 0 3px 5px #66440010 }
+.scrap { position: relative; padding: 1em 1.1em; border-radius: 1.2em; background: #fff }
+.source, .sources, .sources span { display: flex; align-items: center; gap: .5em }
+.source { font-size: .78em; font-weight: 590; letter-spacing: -.02em }
+.source img { width: 1.6em; border-radius: 23% }
+.invite { transform: rotate(-9deg) translateY(-.35em); overflow: hidden; padding-bottom: 0; background: #fffdf4 }
+.invite h2 { font-size: 1.55em; margin: .52em 0 .12em; letter-spacing: -.04em }
+.invite p { font-weight: 510; font-size: .89em }
+.drawing { margin: .5em -1.2em -.1em; width: calc(100% + 2.4em) }
+.texts { grid-column: 3; grid-row: 1; padding-bottom: 2.8em; transform: rotate(9deg) }
+.sender { margin: 1.05em 0 .35em .6em; color: #636363; font-size: .72em; letter-spacing: -.01em }
+.incoming, .sent { width: fit-content; padding: .5em .75em; font-size: .93em; line-height: 1.2; letter-spacing: -.03em; font-weight: 480 }
+.incoming { max-width: 94%; border-radius: 1.15em 1.15em 1.15em .18em; background: #eeeff1 }
+.sent { margin: .5em 0 0 auto; border-radius: 1.15em 1.15em .18em 1.15em; background: #0875ef; color: #fff }
+.slice { position: absolute; width: 51%; bottom: -12%; left: -4%; transform: rotate(-20deg) }
+.chat { padding: 1em 1.53em 1.45em; border-radius: 1.65em; background: #fff }
+.picker { display: flex; width: fit-content; margin: auto; padding: 4px; border-radius: 40px; background: #f1f1ef; font-size: .78em }
+.picker button { padding: .57em 1.35em; border-radius: inherit; font-weight: 600; color: #626260 }
+.picker button[aria-pressed=true] { background: #fff; color: #111; box-shadow: 0 1px 4px #0002 }
+.question { width: fit-content; margin: 1.65em 0 1.25em auto; padding: .8em 1.1em; border-radius: 1.4em; background: #f3f3f2; font-size: .91em; letter-spacing: -.032em }
+#answer { min-height: 2.64em; font-size: 1.16em; line-height: 1.32; font-weight: 510; letter-spacing: -.03em; text-wrap: pretty }
+.sources { flex-wrap: wrap; gap: 4px 16px; color: #595959; font-size: 15px; font-weight: 500; letter-spacing: -.014em }
+.sources img { width: 22px }
+.apps img, .sources img, .from img, .rows img { border-radius: 23% }
+.chat .sources { margin-top: 1.25em; font-size: .72em }
+.chat .sources img { width: 1.4em }
+
+/* Colour blocks */
+.how, .asks, .reads, .own { padding: clamp(80px, 8vw, 130px) 0 }
+.how { background: var(--sky) }
+.how ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: clamp(40px, 4.4vw, 70px); counter-reset: step }
+.how li::before { counter-increment: step; content: counter(step); display: block; font-size: clamp(110px, 13vw, 190px); font-weight: 720; line-height: .8; letter-spacing: -.06em; margin: 0 0 34px -.04em }
+.how h3 { font-size: clamp(28px, 2.5vw, 36px); margin-bottom: 10px }
+.how p { font-size: 20px; line-height: 1.35 }
+.note, .how p, .price { text-wrap: balance }
+
+.chats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: clamp(84px, 7.4vw, 112px) }
+.chats li { position: relative; display: flex; flex-direction: column; padding: 60px 26px 28px; border-radius: 32px; background: #f3f3f1; font-size: 19px; line-height: 1.35; font-weight: 480 }
+.chats li > img { position: absolute; left: 26px; bottom: calc(100% - 44px); width: 118px; height: 92px; object-fit: contain; object-position: left bottom }
+.ask { align-self: end; max-width: 88%; padding: 13px 19px; border-radius: 24px 24px 6px 24px; background: var(--ink); color: #fff; text-wrap: balance }
+.reply { align-self: start; max-width: 94%; margin-top: 14px; padding: 16px 20px; border-radius: 24px 24px 24px 6px; background: #fff; text-wrap: pretty }
+.from { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; padding-top: 14px; color: var(--soft); font-size: 15px; font-weight: 520; letter-spacing: -.014em }
+.from b { font-weight: inherit }
+.from span { display: flex; align-items: center; gap: 7px; padding: 5px 12px 5px 6px; border-radius: 20px; background: #fff; color: var(--ink) }
+.from img { width: 22px }
+
+.reads { background: var(--peach) }
+.reads .wide { position: relative }
+.reads .wide > img { position: absolute; right: 0; top: -14px; width: clamp(130px, 13vw, 180px) }
+.apps { display: grid; grid-template-columns: repeat(8, 106px); justify-content: space-between; gap: 44px 0; margin-top: clamp(48px, 5vw, 76px) }
+.apps li { display: flex; flex-direction: column; align-items: center; gap: 13px; font-size: 17px; font-weight: 570; letter-spacing: -.025em; white-space: nowrap }
+.apps img { width: 92px; height: 92px }
+
+.own { background: var(--leaf) }
+.own .lead { margin-top: 22px }
+.demo { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 52px }
+.demo h3 { margin-bottom: 20px }
+.demo p { margin-top: 16px; font-weight: 500; letter-spacing: -.02em }
+.rows { display: flex; flex-direction: column; gap: 2px; border-radius: 14px; overflow: hidden }
+.rows button, .read { display: flex; align-items: center; gap: 12px; height: 68px; padding: 0 22px; background: #fff; font-size: 17px; line-height: 1.2; letter-spacing: -.015em; text-align: left }
+.rows button:hover { background: #f6f6f4 }
+.rows button:focus-visible { outline-offset: -3px }
+.rows img { width: 28px; height: 28px; flex: none }
+.name { flex: 1; min-width: 0 }
+.rows button .name { font-weight: 500 }
+.time { font-size: 14px; color: #666 }
+.blocked { padding: 4px 10px; border-radius: 20px; background: #ffe7ea; color: #9d0036; font-size: 13px; font-weight: 500 }
+.sw { position: relative; width: 40px; height: 24px; border-radius: 40px; background: #d4d4d4; transition: background .25s; flex: none }
+.sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0003; transition: transform .25s }
+[aria-checked=true] .sw { background: #2b7fff }
+[aria-checked=true] .sw::after { transform: translateX(16px) }
+
+.split { display: grid; grid-template-columns: 1fr 1fr }
+.split > div { display: flex; flex-direction: column; align-items: start; padding: clamp(60px, 6vw, 100px) max(5vw, calc((100vw - 1280px) / 2)) }
+.split .open { padding-left: clamp(28px, 5vw, 90px) }
+.split .works { padding-right: clamp(28px, 4vw, 70px) }
+.works { background: var(--pink) }
+.open { background: var(--ink); color: #fff }
+.split .logos { display: flex; gap: 14px; height: 68px; margin-bottom: 44px }
+.split .logos img { width: 68px; height: 68px }
+.open .logos img { border-radius: 50%; background: #fff }
+.split h2 { font-size: clamp(42px, 4.3vw, 66px) }
+.add { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px }
+.open .cta { margin-top: 30px }
+.works p { margin-top: 18px; font-size: 18px; line-height: 1.35; font-weight: 500; text-wrap: balance }
+
+.faq { display: grid; grid-template-columns: 1fr 1.65fr; gap: 24px; padding: clamp(80px, 8vw, 120px) 0 }
+.faq h2 { font-size: clamp(44px, 4vw, 64px) }
+details + details { border-top: 1px solid #dededc }
+summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; font-size: 24px; font-weight: 615 }
+summary::-webkit-details-marker { display: none }
+summary::after { content: "+"; font-size: 30px; line-height: 1; font-weight: 440 }
+details[open] summary::after { content: "−" }
+details:first-child summary { padding-top: 8px }
+.faq p { padding-bottom: 25px; font-size: 20px; line-height: 1.4; letter-spacing: -.03em; color: var(--soft) }
+.faq p a, .doc a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px }
+
+.get { display: flex; align-items: center; justify-content: center; gap: clamp(40px, 6vw, 100px); padding: clamp(70px, 6.5vw, 110px) 5%; background: var(--sun) }
+.get > img { width: 210px; height: auto }
+.get h2 { max-width: 9em; margin-bottom: 34px }
+.get .note { margin-top: 16px }
+
+/* Pricing */
+.pricing header { background: var(--leaf) }
+.top { padding: clamp(48px, 4.6vw, 80px) 5% clamp(170px, 16vw, 250px); background: var(--leaf); text-align: center }
+.top h1 { max-width: 9em; margin: 0 auto 38px; font-size: min(8vw, 116px) }
+.top .note { margin-top: 14px }
+.plans { display: grid; grid-template-columns: 1fr 1.25fr; gap: 24px; margin-top: clamp(-190px, -11vw, -110px) }
+.plans article { padding: clamp(30px, 3.4vw, 52px); border-radius: 36px; background: var(--sky) }
+.plans .paid { background: var(--sun) }
+.plans img { height: 104px; margin-bottom: 28px }
+.plans h2 { font-size: clamp(52px, 5vw, 76px) }
+.price { margin: 14px 0 26px; font-size: 21px; font-weight: 620 }
+.plans li { position: relative; padding: 9px 0 9px 32px; font-size: 19px; line-height: 1.35; text-wrap: pretty }
+.plans .plain { padding-left: 0; color: var(--soft) }
+.plans li::before { content: ""; position: absolute; left: 3px; top: 14px; width: 8px; height: 14px; border: solid var(--ink); border-width: 0 2.5px 2.5px 0; transform: rotate(42deg) }
+.plans .plain::before { display: none }
+
+/* Privacy */
+.doc { width: min(90%, 760px); margin: 0 auto; padding: 70px 0 60px }
+.doc h1 { font-size: clamp(48px, 6vw, 84px); margin-bottom: 28px }
+.doc h2 { margin: 56px 0 14px; font-size: 32px; letter-spacing: -.04em }
+.doc p, .doc li { text-wrap: pretty; font-size: 18px; line-height: 1.5; letter-spacing: -.02em }
+.doc p { margin-bottom: 20px }
+.doc li { padding: 7px 0 }
+.doc .callout { padding: 24px 28px; border-radius: 24px; background: var(--sky) }
+
+@media (max-width: 1100px) {
+  .from { gap: 5px; font-size: 14px }
+  .from span { gap: 5px; padding: 4px 8px 4px 5px }
+  .from img { width: 18px }
+}
+
+@media (max-width: 1000px) {
+  nav, footer { gap: 20px }
+  .story { width: 90%; font-size: 1.57vw }
+  .how ol { gap: 28px }
+  .chats { gap: 16px }
+  .chats li { padding: 56px 18px 22px; font-size: 17px }
+  .chats li > img { left: 18px }
+  .from b { flex-basis: 100% }
+  .apps { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 34px 8px }
+  .apps li { font-size: 15px }
+  .apps img { width: 72px; height: 72px }
+  .demo { gap: 24px }
+  .rows button, .read { padding: 0 14px; gap: 10px; font-size: 15px }
+}
+@media (max-width: 800px) {
+  .wide { width: 90% }
+  .how-link, .git span { display: none }
+  nav { padding: 18px 0; gap: 18px }
+  .brand { font-size: 20px; gap: 4px }
+  .brand img { width: 30px }
+  .git img { width: 24px }
+  nav .cta { height: 42px; padding: 0 16px; font-size: 15px }
+  .hero { padding: 34px 0 64px }
+  .hero .lead { width: 90%; max-width: 510px }
+  .hero .lead br { display: none }
+  .story { width: min(90%, 480px); grid-template-columns: 1fr 1fr; gap: 0 7%; margin-top: 44px; font-size: min(3.35vw, 17px) }
+  .texts { grid-column: 2; transform: rotate(6deg) translateX(-1%); padding-bottom: 3.2em }
+  .invite { transform: rotate(-6deg) translateX(1%) }
+  .slice { left: 4%; bottom: -4% }
+  .chat { position: relative; grid-column: 1 / -1; margin-top: 14px; padding: 16px 20px 21px; border-radius: 24px; font-size: 17px }
+  .picker { font-size: 15px }
+  .question { margin: 1.15em 0 1.15em auto; font-size: 16px }
+  .chat .sources { font-size: 14px }
+  .how, .asks, .reads, .own { padding: 68px 0 }
+  .how ol { grid-template-columns: 1fr; gap: 34px; margin-top: 38px }
+  .how li { display: grid; grid-template-columns: 84px 1fr; column-gap: 12px; align-items: center }
+  .how li::before { grid-row: 1 / 3; margin: 0; font-size: 104px }
+  .how h3 { align-self: end; margin-bottom: 6px }
+  .how p { align-self: start; font-size: 18px }
+  .chats { grid-template-columns: 1fr; gap: 64px; margin-top: 78px }
+  .chats li { padding: 54px 20px 24px; border-radius: 28px; font-size: 18px }
+  .ask { max-width: 100% }
+  .from b { flex-basis: auto }
+  .chats li > img { left: 20px; width: 104px; height: 82px; bottom: calc(100% - 40px) }
+  .apps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 4px; margin-top: 38px }
+  .demo { grid-template-columns: 1fr; gap: 44px; margin-top: 40px }
+  .rows button, .read { height: 60px; padding: 0 16px; font-size: 16px }
+  .split, .faq, .plans { grid-template-columns: 1fr }
+  .split > .works, .split > .open { padding-inline: 5% }
+  .split .logos { height: 56px; margin-bottom: 28px }
+  .split .logos img { width: 56px; height: 56px }
+  .faq { padding: 68px 0; gap: 26px }
+  summary { font-size: 20px; padding: 18px 0 }
+  .faq p { font-size: 18px; padding-bottom: 20px }
+  .get { flex-direction: column; gap: 30px; text-align: center }
+  .get > img { width: 130px }
+  .top { padding-bottom: 170px }
+  .top h1 { font-size: 13.4vw }
+  .plans { gap: 18px; margin-top: -120px }
+  .plans article { padding: 30px; border-radius: 28px }
+  .plans img { height: 84px; margin-bottom: 22px }
+  .plans li { font-size: 18px }
+  .doc { padding-top: 36px }
+  footer { flex-wrap: wrap; gap: 14px 22px; padding: 34px 0 }
+  footer .brand { width: 100%; justify-content: start }
+}
+@media (max-width: 570px) {
+  header nav { width: 92%; gap: 8px }
+  nav .brand { font-size: 17px }
+  nav .brand img { width: 24px }
+  nav a { font-size: 14px }
+  nav .cta { height: 40px; padding: 0 11px; font-size: 14px; letter-spacing: -.04em }
+  h1 { font-size: 16.4vw; line-height: .94 }
+  h2 { font-size: 11.8vw }
+  .hero .lead { margin-top: 20px; max-width: 375px }
+  .source { font-size: .91em }
+  .invite h2 { font-size: 1.38em }
+  .invite p, .incoming, .sent { font-size: 1em }
+  .incoming { max-width: 100% }
+  .sender { font-size: .85em }
+  .chat { margin-top: 18px; padding: 14px 16px 19px }
+  #answer { font-size: 18px }
+  .apps li { gap: 9px; font-size: 13px; letter-spacing: -.03em }
+  .apps img { width: 64px; height: 64px }
+  .reads .wide > img { width: 96px; top: -8px }
+  .split h2 { font-size: 10.4vw }
+}
+@media (max-width: 379px) {
+  nav .price-link { display: none }
+  nav .brand img { display: none }
+  .read { font-size: 14px; gap: 8px; padding: 0 12px }
+  .apps li { line-height: 1.15; text-align: center; white-space: normal }
+  .apps img { width: 56px; height: 56px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important }
+}
