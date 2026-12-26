@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full Circle</title>
+<link rel="icon" href="../favicon.svg">
+<style>
+@font-face { font-family:Inter; font-weight:100 900; src:url(../fonts/Inter-100-900-latin.woff2) format("woff2") }
+html,body,svg { margin:0; display:block; width:100%; height:100%; overflow:hidden; background:#ffdf38 }
+svg { stroke:#10100e; fill:none; stroke-width:4; stroke-linecap:round; stroke-linejoin:round }
+text { font-family:Inter,sans-serif; font-weight:700; letter-spacing:-.04em; text-anchor:middle; stroke:none; fill:#10100e }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Claude and ChatGPT share chats through Full Circle, with details from Calendar, Notes and Messages"></svg>
+<script>
+const D = 6
+const q = new URLSearchParams(location.search)
+const capture = q.get('capture') === '1'
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const svg = document.querySelector('svg')
+const tau = Math.PI * 2
+const { sin, cos, min, max } = Math
+const move = (el,x,y,r=0,k=1) => el.setAttribute('transform', 'translate('+x+' '+y+') rotate('+r+') scale('+k+')')
+const node = (tag, props={}, parent=svg) => {
+  const child = document.createElementNS(svg.namespaceURI,tag)
+  for (const [key,value] of Object.entries(props)) child.setAttribute(key,value)
+  parent.append(child)
+  return child
+}
+const path = (d,fill='none',parent=svg,attrs={}) => node('path',{d,fill,...attrs},parent)
+const group = parent => node('g',{},parent)
+const box = (parent,x,y,width,height,rx,fill) => node('rect',{x,y,width,height,rx,fill},parent)
+const label = (parent,text,y,size) => {
+  node('text',{x:0,y,'font-size':size},parent).textContent=text
+}
+function icon(parent,id,size,x=0,y=0) {
+  const href = id === 'spiral' ? '../brand/symbol.svg' : '../icons/'+id+'.webp'
+  node('image',{href,x:x-size/2,y:y-size/2,width:size,height:size},parent)
+}
+function bubble(dir,color) {
+  const g = group()
+  const b = group(g)
+  b.setAttribute('transform','scale('+dir+' 1)')
+  path('M-23-24H22Q40-24 40-7V5Q40 22 22 22H-7L-27 33L-24 22Q-40 22-40 6V-8Q-40-24-23-24Z',color,b)
+  path('M-22-7H21M-22 6H6','none',b)
+  return g
+}
+
+let paint, mobile, ready = false
+function build() {
+  const portrait = q.has('layout') ? q.get('layout') === 'portrait' : innerWidth/innerHeight < 2
+  if (portrait === mobile) return
+  mobile = portrait
+  const p = mobile
+  const cx = p ? 260 : 520
+  svg.setAttribute('viewBox',p?'0 0 520 387':'0 0 1040 346')
+  svg.replaceChildren()
+  const peach = '#ffc08a', mint = '#a5dc9d', blue = '#c6e6ff', pink = '#ffb6cb'
+  const y = p?134:133, reach = p?177:352, feedY = p?326:294
+  const lanes = group()
+  move(lanes,cx,y)
+  for (const dir of [1,-1]) {
+    const l = group(lanes)
+    l.setAttribute('transform','scale('+dir+' '+dir+')')
+    const r = reach, bend = p ? 78 : 91
+    path('M-'+r+' 0q'+r/2+' '+(-bend)+' '+r+' 0q'+r/2+' '+(-bend)+' '+r+' 0','none',l,{'stroke-width':3,'stroke-dasharray':'6 12'})
+    path('M'+(r*.6-16)+' '+(-bend/2-10)+'l16 9-13 13','none',l)
+  }
+  const pack = (parent,dir,id,name) => {
+    path('M-54-66H54Q78-66 78-42V37Q78 62 53 62H-53Q-78 62-78 38V-42Q-78-66-54-66Z',dir<0?peach:mint,parent)
+    icon(parent,id,98,0,-2)
+    if (p) return
+    const marks = group(parent)
+    marks.setAttribute('transform','scale('+(-dir)+' 1)')
+    path('M-91-27l-18-9m14 35-24 4m34 20-17 13','none',marks)
+  }
+  const k = p ? .77:1.1
+  const labelY = p?91:119
+  const offset = t => -(p?39:46)*4*(2*t%1)*(1-2*t%1)
+  const hubY=y, radius=p?47:70
+  const sourceSpread=p?92:125
+  const sourceSize=p?65:64
+  const ornament = group()
+  move(ornament,cx,hubY,0,p ? .76:1)
+  path('M-22-88l-6-15M0-90l3-23M22-87l10-14','none',ornament)
+  const feeds = [-1,0,1].map((i,n) => {
+    const x=cx+i*sourceSpread
+    const from=feedY+Math.abs(i)*(-18)
+    const to=hubY+Math.sign(from-hubY)*radius*.4
+    path('M'+x+' '+from+'Q'+x+' '+((from+to)/2)+' '+cx+' '+to,'none',svg,{'stroke-width':2.5,'stroke-dasharray':'4 10'})
+    const page = group()
+    box(page,-15,-18,30,36,4,[pink,blue,peach][n])
+    path('M-7-6H7M-7 3H3','none',page,{'stroke-width':2.5})
+    const app = group()
+    icon(app,['applecalendar','apple-notes','imessage'][n],sourceSize)
+    return {x,from,to,i,page,app}
+  })
+  const notes = [bubble(1,peach),bubble(-1,mint),bubble(1,peach),bubble(-1,mint)]
+  const ends = [-1,1].map(dir=>{
+    const tile = group()
+    const name = dir<0?'Claude':'ChatGPT'
+    pack(tile,dir,name.toLowerCase())
+    const title=group()
+    move(title,cx+dir*reach,y)
+    label(title,name,labelY,p?26:30)
+    return tile
+  })
+  const hub = group()
+  node('circle',{cx:0,cy:0,r:radius,fill:'white'},hub)
+  icon(hub,'spiral',radius*1.48)
+  paint = seconds => {
+    const time = ((seconds%D)+D)%D
+    const beat = time/1.5
+    const wave = time*tau/3
+    for (const {x,from,to,i,page,app} of feeds) {
+      const f = (beat + .33*(i+1))%1
+      move(app,x,from+3*sin(wave+i),i*8+3*cos(wave+i))
+      move(page,x+(cx-x)*f*f,from+(to-from)*f,16*i*(1-f),min(1,sin(Math.PI*f)*2)*(p ? .76:.87))
+    }
+    for (const [i,note] of notes.entries()) {
+      const dir = i%2 ? -1 : 1
+      const t = (beat/2 + i*.25)%1
+      const progress = i%2 ? 1-t : t
+      const sway = offset(t) * dir
+      move(note,cx+reach*(2*progress-1),y+sway,-dir*9*cos(t*tau),(p ? .78:1.12)*min(1,t*7,(1-t)*7))
+    }
+    for (const [i,dir] of [1,-1].entries()) {
+      const impact = max(0,cos(tau*(beat + (i ? .04:.54)))-.64)*2.7
+      move(ends[i],cx-dir*(reach+impact*3),y+3*sin(wave+dir),dir*(-6+3*sin(wave)),k*(1+.045*impact))
+    }
+    move(hub,cx,hubY,12*sin(tau*beat),1+.06*Math.pow(max(0,cos(tau*beat*2)),4))
+  }
+  paint(.36)
+}
+
+function render(seconds) { paint(seconds) }
+window.__D = D
+window.__render = render
+window.__ready = false
+let visible = false, frame = 0, previous = 0, elapsed = 0
+function tick(stamp) {
+  if (previous) elapsed += (stamp-previous)/1000
+  previous=stamp
+  render(elapsed)
+  frame=requestAnimationFrame(tick)
+}
+function schedule() {
+  cancelAnimationFrame(frame)
+  previous=0
+  if (capture || !ready) return
+  if (reduced.matches) render(.36)
+  else if (visible && !document.hidden) frame=requestAnimationFrame(tick)
+}
+build()
+new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting && entry.intersectionRect.width > 0
+  schedule()
+}).observe(svg)
+addEventListener('message', e => {
+  if (e.source !== parent || e.origin !== location.origin || typeof e.data?.visible !== 'boolean') return
+  visible = e.data.visible
+  schedule()
+})
+addEventListener('resize',build)
+document.addEventListener('visibilitychange',schedule)
+reduced.addEventListener('change',schedule)
+const urls = [...new Set([...svg.querySelectorAll('image')].map(node=>node.getAttribute('href')))]
+Promise.all([document.fonts.load('700 30px Inter'),...urls.map(src=>{
+  const image = new Image()
+  image.src=src
+  return image.decode()
+})]).then(()=>{
+  render(capture?0:reduced.matches ? .36:0)
+  window.__ready = ready = true
+  schedule()
+})
+</script>
+</body>
+</html>

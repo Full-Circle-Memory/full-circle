@@ -1,40 +1,68 @@
-// The switches. Flip one and the next read is let in or blocked.
-const apps = {
-  calendar: ['Calendar', 'applecalendar'],
-  messages: ['Messages', 'imessage'],
-  notes: ['Notes', 'apple-notes'],
-  mail: ['Mail', 'applemail']
-};
-const on = new Set(['calendar', 'messages', 'notes']);
-const switches = document.querySelector('#switches');
-const reads = document.querySelector('#reads');
-const icon = id => `<img src="icons/${apps[id][1]}.webp" alt="">`;
-const log = [
-  ['ChatGPT', 'messages', '9:41 am'],
-  ['Claude', 'calendar', '9:32 am'],
-  ['Claude', 'mail'],
-  ['ChatGPT', 'notes', '9:12 am']
-];
-
-switches.innerHTML = Object.keys(apps).map(id =>
-  `<button role="switch" data-app="${id}">${icon(id)}<span class="name">${apps[id][0]}</span><span class="sw"></span></button>`
-).join('');
-
-function draw() {
-  for (const row of switches.children) row.setAttribute('aria-checked', on.has(row.dataset.app));
-  reads.innerHTML = log.map(([ai, id, time]) => `<div class="read">${icon(id)}
-    <span class="name">${ai} ${time ? 'read' : 'tried to read'} ${apps[id][0]}</span>
-    ${time ? `<span class="time">${time}</span>` : '<span class="blocked">Blocked</span>'}
-  </div>`).join('');
+// Keep the sample permissions and reads local to each example.
+for (const demo of document.querySelectorAll('.control')) {
+  const log = demo.querySelector('[aria-live]')
+  for (const button of demo.querySelectorAll('[role=switch]')) {
+    button.disabled = false
+    button.addEventListener('click', () => {
+      const enabled = button.getAttribute('aria-checked') !== 'true'
+      button.setAttribute('aria-checked', enabled)
+      if (demo.classList.contains('permissions')) {
+        const app = button.closest('tr')
+        const [claude, chatgpt] = [...app.querySelectorAll('button')].map(b => b.getAttribute('aria-checked') === 'true')
+        const who = claude ? (chatgpt ? 'Both AIs' : 'Only Claude') : (chatgpt ? 'Only ChatGPT' : 'Neither AI')
+        demo.querySelector('[role=status]').textContent = who + ' can read ' + app.querySelector('th').textContent
+        return
+      }
+      const source = button.dataset.source
+      const ai = demo.classList.contains('request') || log.firstElementChild.textContent.startsWith('ChatGPT') ? 'Claude' : 'ChatGPT'
+      const row = document.createElement('li')
+      row.innerHTML = `<img class="icon" src="icons/${ai.toLowerCase()}.webp" alt="">${ai} ${enabled ? 'read' : 'requested'} ${source}<small class="${enabled ? '' : 'blocked'}">${enabled ? 'Allowed' : 'Blocked'}</small>`
+      log.lastElementChild.remove()
+      log.prepend(row)
+    })
+  }
 }
 
-switches.addEventListener('click', event => {
-  const id = event.target.closest('button')?.dataset.app;
-  if (!id) return;
-  const allowed = !on.delete(id);
-  if (allowed) on.add(id);
-  log.unshift([log[0][0] === 'Claude' ? 'ChatGPT' : 'Claude', id, allowed && 'Just now']);
-  log.length = 4;
-  draw();
-});
-draw();
+const unplug = document.querySelector('.unplug')
+const disconnect = unplug.querySelector('button')
+disconnect.disabled = false
+disconnect.addEventListener('click', () => {
+  const off = unplug.classList.toggle('disconnected')
+  unplug.classList.remove('snap')
+  if (!off) { void unplug.offsetWidth; unplug.classList.add('snap') }
+  disconnect.textContent = off ? 'Reconnect Claude' : 'Disconnect Claude'
+  disconnect.setAttribute('aria-pressed', off)
+})
+
+const marquee = document.querySelector('.marquee')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+function configureRows() {
+  marquee.classList.toggle('running', !reduced.matches)
+  for (const belt of marquee.children) {
+    if (reduced.matches) belt.querySelector('[aria-hidden]')?.remove()
+    else {
+      const copy = belt.firstElementChild.cloneNode(true)
+      copy.setAttribute('aria-hidden','true')
+      belt.append(copy)
+    }
+  }
+}
+configureRows()
+reduced.addEventListener('change',configureRows)
+const observer = new IntersectionObserver(entries => {
+  for (const {target,isIntersecting} of entries) {
+    if (target === marquee) target.classList.toggle('playing', isIntersecting)
+    else target.contentWindow?.postMessage({ visible:isIntersecting }, location.origin)
+  }
+})
+observer.observe(marquee)
+document.querySelectorAll('.motion iframe').forEach(frame => observer.observe(frame))
+
+function revealAnswer() {
+  if (location.hash === '#imports') document.querySelector('#imports').open = true
+}
+revealAnswer()
+document.querySelector('a[href="#imports"]').addEventListener('click', () => {
+  document.querySelector('#imports').open = true
+})
+addEventListener('hashchange',revealAnswer)

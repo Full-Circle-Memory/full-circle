@@ -220,6 +220,7 @@ final class FullCircleApp: NSApplication {
 final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate {
     var window: NSWindow!
     var web: WKWebView!
+    let splash = Splash()
     var status: NSStatusItem!
     let daemon = Daemon()
     let perms = Perms()
@@ -236,10 +237,11 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         daemon.start()
         buildWindow()
         buildStatusItem()
-        web.loadHTMLString(Self.splash, baseURL: nil)
+        web.loadHTMLString("", baseURL: nil) // wakes WebKit while the daemon starts
         daemon.waitUntilReady { ok in
             if ok { self.loadUI(BASE) } else {
-                self.web.loadHTMLString(Self.splash.replacingOccurrences(of: "Starting Full Circle", with: "Full Circle couldn't start. See ~/Library/Logs/One Context/daemon.log"), baseURL: nil)
+                self.web.loadHTMLString(Self.failed, baseURL: nil)
+                self.splash.finish()
             }
             self.refreshStatus()
         }
@@ -270,7 +272,11 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         window.minSize = NSSize(width: 980, height: 640)
         window.setFrameAutosaveName("OneContextMain")
         window.isReleasedWhenClosed = false
+        window.backgroundColor = .white
         window.contentView = web
+        splash.frame = web.bounds
+        splash.autoresizingMask = [.width, .height]
+        web.addSubview(splash)
         let strip = DragStrip()
         strip.translatesAutoresizingMaskIntoConstraints = false
         web.addSubview(strip)
@@ -378,6 +384,13 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         web.configuration.websiteDataStore.httpCookieStore.setCookie(c) { self.web.load(URLRequest(url: url)) }
     }
 
+    // The page is up, and shows the same turning logo until it has something to show.
+    // Loaded isn't painted yet, so wait two frames or the window blinks white.
+    func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
+        guard w.url?.host == BASE.host, splash.superview != nil else { return }
+        w.callAsyncJavaScript("await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))", in: nil, in: .defaultClient) { _ in self.splash.finish() }
+    }
+
     // Links that leave the app (docs, System Settings) open in the default browser.
     func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         if let u = a.request.url, a.navigationType == .linkActivated, u.host != "127.0.0.1" {
@@ -394,11 +407,57 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
     func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows: Bool) -> Bool { openApp(); return true }
     func applicationWillTerminate(_ n: Notification) { daemon.stop() }
 
-    static let splash = """
-    <html><body style="margin:0;height:100vh;display:grid;place-items:center;background:#fbfbfa;font:14px -apple-system,system-ui;color:#8a8a8a">
-    <style>svg{display:block;height:44px;margin:0 auto 16px;color:#111}</style><div>\(mark)Starting Full Circle</div></body></html>
+    static let failed = """
+    <!doctype html><html><body style="position:fixed;inset:0;margin:0;display:grid;place-items:center;background:#fff;font:14px -apple-system,system-ui;color:#666">
+    <style>svg{display:block;height:44px;margin:0 auto 16px;color:#111}</style><div>\(mark)Full Circle couldn't start. See ~/Library/Logs/One Context/daemon.log</div></body></html>
     """
     static let mark = Bundle.main.resourceURL.flatMap { try? String(contentsOf: $0.appendingPathComponent("server/icons/full-circle.svg"), encoding: .utf8) } ?? ""
+}
+
+/**
+ * The loading screen: only the logo, turning. Drawn natively because WebKit takes a second or two to
+ * wake. app/index.html carries on with the same logo, timed to the clock so there's no jump.
+ */
+final class Splash: NSView {
+    private let logo = CALayer()
+
+    init() {
+        super.init(frame: .zero)
+        wantsLayer = true
+        layer?.backgroundColor = .white
+        setAccessibilityElement(true)
+        setAccessibilityRole(.progressIndicator)
+        setAccessibilityLabel("Loading")
+        logo.bounds = CGRect(x: 0, y: 0, width: 56, height: 56)
+        if let img = NSImage(data: Data(App.mark.replacingOccurrences(of: "currentColor", with: "#0a0a0a").utf8)) {
+            img.size = logo.bounds.size
+            logo.contents = img.layerContents(forContentsScale: 2)
+            logo.contentsScale = 2
+            logo.contentsGravity = .resizeAspect
+        }
+        layer?.addSublayer(logo)
+        let calm = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        let a = CABasicAnimation(keyPath: calm ? "opacity" : "transform.rotation.z")
+        a.fromValue = calm ? 1 : 0
+        a.toValue = calm ? 0.45 : -2 * Double.pi
+        a.duration = calm ? 1.2 : 1.8
+        a.autoreverses = calm
+        if calm { a.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut) }
+        a.repeatCount = .infinity
+        a.isRemovedOnCompletion = false
+        a.timeOffset = Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 7.2)
+        logo.add(a, forKey: "turn")
+    }
+    required init?(coder: NSCoder) { nil }
+
+    override func layout() {
+        super.layout()
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        logo.position = CGPoint(x: bounds.midX, y: bounds.midY)
+        CATransaction.commit()
+    }
+
+    func finish() { removeFromSuperview() }
 }
 
 /** macOS privacy state for the Grant Access screen, exposed to the web UI as window.ocNative. */
@@ -773,6 +832,7 @@ Quit.onSignals(delegate.daemon)
 app.setActivationPolicy(.regular)
 let menu = NSMenu(), item = NSMenuItem(); menu.addItem(item)
 let sub = NSMenu()
+sub.addItem(withTitle: "About Full Circle", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
 sub.addItem(withTitle: "Hide Full Circle", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
 sub.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
 sub.addItem(withTitle: "Quit Full Circle", action: #selector(App.quit), keyEquivalent: "q").target = delegate

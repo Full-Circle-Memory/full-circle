@@ -4,7 +4,7 @@ import { Button } from "@/components/base/buttons/button";
 import { cx } from "@/utils/cx";
 import { Lockup } from "../parts";
 import { useLive, type LiveState } from "./api";
-import { Loading, primeDevices, readable } from "./common";
+import { primeDevices, readable } from "./common";
 import { ConnectSheet } from "./connect";
 import { SettingsSheet } from "./settings";
 import { useMissingPerms } from "./grant";
@@ -77,6 +77,11 @@ export function LiveWindow({ native = false, className }: { native?: boolean; cl
   const live = useLive<LiveState>("/api/state", ["sources", "items", "ais", "ai-connected", "settings", "devices"], 15_000);
   const st = live.data;
   useEffect(() => primeDevices(st?.devices), [st]);
+  // The loading screen lives in index.html. It covers the window until there is something to show.
+  const booted = !!st || !!live.error;
+  useEffect(() => {
+    if (booted) document.getElementById("boot")?.classList.add("done");
+  }, [booted]);
   // A web AI signing in is worth a Mac notification, so one you didn't start doesn't go unseen.
   const signIn = st?.remote?.lastSignIn;
   const told = useRef(Date.now() - 60_000);
@@ -190,11 +195,6 @@ export function LiveWindow({ native = false, className }: { native?: boolean; cl
 
       <main className="relative flex min-h-0 flex-1">
         {!st && live.error && <Offline error={live.error} />}
-        {!st && !live.error && (
-          <div className="flex flex-1 items-center justify-center">
-            <Loading label="Starting Full Circle" />
-          </div>
-        )}
         {st &&
           (showSetup ? (
             <div className="flex-1">

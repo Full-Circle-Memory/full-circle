@@ -6,10 +6,22 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Full Circle</title>
     <link href="/fonts/fonts.css" rel="stylesheet" />
-    <style>:root { --font-inter: "Inter"; }</style>
+    <style>
+      :root { --font-inter: "Inter"; }
+      /* The loading screen: only the logo, turning. The Mac app's Splash (native/macos/main.swift) looks the same. */
+      #boot { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--color-background-full, #fff); color: var(--color-text-primary, #111); transition: opacity .2s; }
+      #boot.done { opacity: 0; pointer-events: none; }
+      #boot svg { display: block; width: 56px; height: 56px; animation: boot-spin 1.8s linear infinite; }
+      @keyframes boot-spin { to { transform: rotate(1turn); } }
+      @keyframes boot-pulse { 50% { opacity: .45; } }
+      @media (prefers-reduced-motion: reduce) { #boot svg { animation: boot-pulse 2.4s ease-in-out infinite; } }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot" role="img" aria-label="Loading"><!--symbol--></div>
+    <!-- Timed to the clock, so the turn carries on from the Mac app's splash without a jump. -->
+    <script>document.querySelector("#boot svg").style.animationDelay = -(Date.now() % 7200) + "ms";</script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

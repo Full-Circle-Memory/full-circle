@@ -4,15 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Full Circle for Mac: stop repeating yourself to AI</title>
-  <meta name="description" content="Full Circle lets ChatGPT and Claude see each other’s chats, plus the apps you choose on your Mac. Free to download.">
+  <meta name="description" content="Pick up a ChatGPT conversation in Claude with help from the Mac apps you choose">
   <meta property="og:site_name" content="Full Circle">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Full Circle for Mac: stop repeating yourself to AI">
-  <meta property="og:description" content="Full Circle lets ChatGPT and Claude see each other’s chats, plus the apps you choose on your Mac. Free to download.">
+  <meta property="og:description" content="Pick up a ChatGPT conversation in Claude with help from the Mac apps you choose">
   <meta property="og:url" content="https://fullcirclememory.com/">
   <link rel="icon" href="favicon.svg">
   <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
   <link rel="stylesheet" href="site.css">
+  <link rel="preload" as="font" href="fonts/Inter-100-900-latin.woff2" type="font/woff2" crossorigin>
   <script defer src="site.js"></script>
 </head>
 <body>
@@ -26,169 +27,179 @@
     </nav>
   </header>
   <main>
-    <section class="hero">
-      <h1>Stop repeating yourself to&nbsp;AI.</h1>
-      <p class="lead">Every new chat starts from zero.<br> Full&nbsp;Circle lets ChatGPT and Claude see each other’s chats,<br> plus the apps you choose on your&nbsp;Mac.</p>
+    <div id="hero">
+    <section class="hero promise">
+      <h1>Stop repeating<br>yourself to <span>AI</span></h1>
+      <p class="lead">Full Circle lets Claude pick up where you left off in ChatGPT, with help from the Mac apps you choose</p>
       <a class="cta big" href="https://github.com/Full-Circle-Memory/full-circle/releases/latest">Download for Mac</a>
-      <p class="note">Free to start.</p>
+      <p class="note">Free for M1 Macs and newer</p>
     </section>
+    </div>
 
-    <section class="flow" aria-label="Your apps flow into Full Circle, then out to every AI">
-      <iframe class="wide-only" src="anim/flow2d.html?layout=landscape" title="Your apps flow into Full Circle, then out to every AI" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
-      <iframe class="tall-only" src="anim/flow2d.html?layout=portrait" title="Your apps flow into Full Circle, then out to every AI" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+    <div id="anim">
+    <section class="motion">
+      <iframe title="Preview of chats moving both ways through Full Circle with Calendar, Notes and Messages" src="anim/notes.html" tabindex="-1"></iframe>
+      <noscript><div class="still"><img class="icon" src="icons/claude.webp" alt="Claude"><span>↔</span><img src="brand/symbol.svg" alt="Full Circle"><span>↔</span><img class="icon" src="icons/chatgpt.webp" alt="ChatGPT"></div></noscript>
     </section>
+      <p class="preview">Start with your ChatGPT export <a href="#imports">Claude chat imports are planned</a></p>
+    </div>
 
-    <section class="carry" aria-label="A chat that moves from Claude to ChatGPT">
+    <div id="chats">
+    <section class="scene picnic">
       <div class="wide">
-        <h2>Switch AIs. Keep the&nbsp;conversation.</h2>
-        <p class="lead">ChatGPT can read your Claude chats, and Claude can read your ChatGPT chats. No copying, no starting&nbsp;over.</p>
-        <ol class="pair">
-          <li>
-            <p class="when"><img src="icons/claude.webp" alt="">Claude, Tuesday</p>
-            <p class="ask">Help me plan 4 days in Lisbon. Keep it under $2,000.</p>
-            <p class="reply">Here’s a plan. Alfama first, Sintra on day 3, and a stay near the river.</p>
-          </li>
-          <li>
-            <p class="when"><img src="icons/chatgpt.webp" alt="">ChatGPT, Friday</p>
-            <p class="ask">Find a hotel for my trip.</p>
-            <p class="reply">For Lisbon, near the river and inside the $2,000 you set with Claude. Here are three.</p>
-            <div class="from"><b>From</b><span><img src="icons/claude.webp" alt="">Claude chat, Tuesday</span></div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="how" id="how">
-      <div class="wide">
-        <h2>Set it up once.</h2>
-        <ol>
-          <li><h3>Download the app</h3><p>Drag it to Applications and open it.</p></li>
-          <li><h3>Bring your chats</h3><p>Add your ChatGPT and Claude history. Then any apps you want.</p></li>
-          <li><h3>Connect your AI</h3><p>Then ask in the chat you already use.</p></li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="asks">
-      <div class="wide">
-        <h2>Ask about your real life.</h2>
-        <ul class="chats">
-          <li>
-            <img src="art/shoe.svg" alt="">
-            <p class="ask">When was my last long run?</p>
-            <p class="reply">Sunday morning, 8 miles. Tomorrow before work is free if you want another.</p>
-            <div class="from"><b>From</b><span><img src="icons/applehealth.webp" alt="">Health</span><span><img src="icons/applecalendar.webp" alt="">Calendar</span></div>
-          </li>
-          <li>
-            <img src="art/mailbox.svg" alt="">
-            <p class="ask">Who am I forgetting to reply to?</p>
-            <p class="reply">Jordan asked for the new date on Tuesday. Nina is waiting on your trip photos.</p>
-            <div class="from"><b>From</b><span><img src="icons/slack.webp" alt="">Slack</span><span><img src="icons/applemail.webp" alt="">Mail</span></div>
-          </li>
-          <li>
-            <img src="art/tiles.svg" alt="">
-            <p class="ask">Which kitchen tile did we pick?</p>
-            <p class="reply">The green one. Your note says to order one extra box.</p>
-            <div class="from"><b>From</b><span><img src="icons/apple-notes.webp" alt="">Notes</span><span><img src="icons/finder.webp" alt="">Files</span></div>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="reads">
-      <div class="wide">
-        <h2>The apps it can read.</h2>
-        <img src="art/plug.svg" alt="">
-        <ul class="apps">
-          <li><img src="icons/imessage.webp" width="92" height="92" loading="lazy" alt="">Messages</li>
-          <li><img src="icons/applemail.webp" width="92" height="92" loading="lazy" alt="">Mail</li>
-          <li><img src="icons/applecalendar.webp" width="92" height="92" loading="lazy" alt="">Calendar</li>
-          <li><img src="icons/apple-notes.webp" width="92" height="92" loading="lazy" alt="">Notes</li>
-          <li><img src="icons/whatsapp.webp" width="92" height="92" loading="lazy" alt="">WhatsApp</li>
-          <li><img src="icons/slack.webp" width="92" height="92" loading="lazy" alt="">Slack</li>
-          <li><img src="icons/photos.webp" width="92" height="92" loading="lazy" alt="">Photos</li>
-          <li><img src="icons/reminders.webp" width="92" height="92" loading="lazy" alt="">Reminders</li>
-          <li><img src="icons/finder.webp" width="92" height="92" loading="lazy" alt="">Files</li>
-          <li><img src="icons/safari.webp" width="92" height="92" loading="lazy" alt="">Safari</li>
-          <li><img src="icons/applehealth.webp" width="92" height="92" loading="lazy" alt="">Health</li>
-          <li><img src="icons/lunchmoney.webp" width="92" height="92" loading="lazy" alt="">Lunch Money</li>
-          <li><img src="icons/contacts.webp" width="92" height="92" loading="lazy" alt="">Contacts</li>
-          <li><img src="icons/calls.webp" width="92" height="92" loading="lazy" alt="">Calls</li>
-          <li><img src="icons/voicememos.webp" width="92" height="92" loading="lazy" alt="">Voice Memos</li>
-          <li><img src="icons/spark.webp" width="92" height="92" loading="lazy" alt="">Spark</li>
-          <li><img src="icons/chrome.webp" width="92" height="92" loading="lazy" alt="">Chrome</li>
-          <li><img src="icons/arc.webp" width="92" height="92" loading="lazy" alt="">Arc</li>
-          <li><img src="icons/obsidian.webp" width="92" height="92" loading="lazy" alt="">Obsidian</li>
-          <li><img src="icons/books.webp" width="92" height="92" loading="lazy" alt="">Books</li>
-          <li><img src="icons/podcasts.webp" width="92" height="92" loading="lazy" alt="">Podcasts</li>
-          <li><img src="icons/screentime.webp" width="92" height="92" loading="lazy" alt="">Screen Time</li>
-          <li><img src="icons/location.webp" width="92" height="92" loading="lazy" alt="">Location</li>
-          <li><img src="icons/chatgpt.webp" width="92" height="92" loading="lazy" alt="">ChatGPT</li>
-          <li><img src="icons/claude.webp" width="92" height="92" loading="lazy" alt="">Claude Code</li>
-          <li><img src="icons/codex.webp" width="92" height="92" loading="lazy" alt="">Codex</li>
-          <li><img src="icons/cursor.webp" width="92" height="92" loading="lazy" alt="">Cursor</li>
-          <li><img src="icons/gemini.webp" width="92" height="92" loading="lazy" alt="">Gemini CLI</li>
-          <li><img src="icons/cline.webp" width="92" height="92" loading="lazy" alt="">Cline</li>
-          <li><img src="icons/aider.webp" width="92" height="92" loading="lazy" alt="">Aider</li>
-          <li><img src="icons/opencode.webp" width="92" height="92" loading="lazy" alt="">opencode</li>
-          <li><img src="icons/git.webp" width="92" height="92" loading="lazy" alt="">Git</li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="own">
-      <div class="wide">
-        <h2>You own the memory.</h2>
-        <p class="lead">Switch an app off and no AI can read it. Erase everything whenever you want.</p>
-        <div class="demo">
-          <div>
-            <h3>Try a switch</h3>
-            <div class="rows" id="switches"></div>
-            <p>Messages, Mail, Notes and Photos are off until you turn them on.</p>
-          </div>
-          <div>
-            <h3>See who looked</h3>
-            <div class="rows" id="reads" aria-live="polite"></div>
+        <h2>Can I still make the picnic?</h2>
+        <div class="recipe">
+          <ul class="clues">
+            <li><img class="icon" src="icons/chatgpt.webp" alt=""><div><b>ChatGPT chat</b>Picnic at 1 in the park</div></li>
+            <li><img class="icon" src="icons/applecalendar.webp" alt=""><div><b>Calendar</b>Train gets in at 12:40</div></li>
+            <li><img class="icon" src="icons/apple-notes.webp" alt=""><div><b>Notes</b>Ten minutes on foot</div></li>
+            <li><img class="icon" src="icons/imessage.webp" alt=""><div><b>Messages</b>Sam saved you a seat</div></li>
+          </ul>
+          <img class="merge" src="art2/merge.svg" alt="">
+          <div class="answer">
+            <h3><img class="icon" src="icons/claude.webp" alt="">Claude</h3>
+            <p>Yes, you’ll get to the park at 12:50 with ten minutes to spare</p>
+            <p>Sam’s got a spot for you</p>
+            <img src="art/picnic.svg" alt="">
           </div>
         </div>
       </div>
     </section>
+    </div>
+
+    <div id="apps">
+    <section class="sources rolling">
+      <h2>Bring your apps along</h2>
+      <div class="marquee" tabindex="0" role="group" aria-label="Pause to browse apps">
+        <div class="belt">
+          <ul>
+            <li><img class="icon" src="icons/chatgpt.webp" alt=""><span>ChatGPT</span></li>
+            <li><img class="icon" src="icons/claude.webp" alt=""><span>Claude Code</span></li>
+            <li><img class="icon" src="icons/imessage.webp" alt=""><span>Messages</span></li>
+            <li><img class="icon" src="icons/applemail.webp" alt=""><span>Mail</span></li>
+            <li><img class="icon" src="icons/applecalendar.webp" alt=""><span>Calendar</span></li>
+            <li><img class="icon" src="icons/apple-notes.webp" alt=""><span>Notes</span></li>
+            <li><img class="icon" src="icons/whatsapp.webp" alt=""><span>WhatsApp</span></li>
+            <li><img class="icon" src="icons/slack.webp" alt=""><span>Slack</span></li>
+            <li><img class="icon" src="icons/photos.webp" alt=""><span>Photos</span></li>
+            <li><img class="icon" src="icons/reminders.webp" alt=""><span>Reminders</span></li>
+            <li><img class="icon" src="icons/finder.webp" alt=""><span>Files</span></li>
+            <li><img class="icon" src="icons/safari.webp" alt=""><span>Safari</span></li>
+            <li><img class="icon" src="icons/applehealth.webp" alt=""><span>Health</span></li>
+            <li><img class="icon" src="icons/lunchmoney.webp" alt=""><span>Lunch Money</span></li>
+            <li><img class="icon" src="icons/contacts.webp" alt=""><span>Contacts</span></li>
+            <li><img class="icon" src="icons/calls.webp" alt=""><span>Calls</span></li>
+          </ul>
+        </div>
+        <div class="belt">
+          <ul>
+            <li><img class="icon" src="icons/voicememos.webp" alt=""><span>Voice Memos</span></li>
+            <li><img class="icon" src="icons/spark.webp" alt=""><span>Spark</span></li>
+            <li><img class="icon" src="icons/chrome.webp" alt=""><span>Chrome</span></li>
+            <li><img class="icon" src="icons/arc.webp" alt=""><span>Arc</span></li>
+            <li><img class="icon" src="icons/obsidian.webp" alt=""><span>Obsidian</span></li>
+            <li><img class="icon" src="icons/books.webp" alt=""><span>Books</span></li>
+            <li><img class="icon" src="icons/podcasts.webp" alt=""><span>Podcasts</span></li>
+            <li><img class="icon" src="icons/screentime.webp" alt=""><span>Screen Time</span></li>
+            <li><img class="icon" src="icons/location.webp" alt=""><span>Location</span></li>
+            <li><img class="icon" src="icons/codex.webp" alt=""><span>Codex</span></li>
+            <li><img class="icon" src="icons/cursor.webp" alt=""><span>Cursor</span></li>
+            <li><img class="icon" src="icons/gemini.webp" alt=""><span>Gemini CLI</span></li>
+            <li><img class="icon" src="icons/cline.webp" alt=""><span>Cline</span></li>
+            <li><img class="icon" src="icons/aider.webp" alt=""><span>Aider</span></li>
+            <li><img class="icon" src="icons/opencode.webp" alt=""><span>opencode</span></li>
+            <li><img class="icon" src="icons/git.webp" alt=""><span>Git</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <div id="how">
+    <section class="setup cable">
+      <div class="wide">
+        <h2>Start on your Mac</h2>
+        <ol>
+          <li><img src="art/mac.svg" alt=""><h3>Open Full Circle</h3><p>Drag Full Circle to Applications and open it</p></li>
+          <li><img src="art2/chats.svg" alt=""><h3>Bring your chats</h3><p>Add your ChatGPT export and choose which apps to include</p></li>
+          <li><img src="art/plug.svg" alt=""><h3>Connect your AI</h3><p>Pick Claude on Mac or set up a public address for web chats</p></li>
+        </ol>
+      </div>
+    </section>
+    </div>
+
+    <div id="own">
+    <section class="control unplug">
+      <div class="wide">
+        <h2>Pull the plug anytime</h2>
+        <div class="connection" aria-hidden="true">
+          <img src="brand/symbol.svg" alt="">
+          <svg viewBox="0 0 560 150" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <g class="jack">
+              <path class="wire" d="M-52 72C89-8 99 166 201 75"/>
+              <path class="cord" d="M-52 72C89-8 99 166 201 75"/>
+              <path d="M269 57h40v10h-40zm0 30h40v10h-40Z" fill="white"/>
+              <path d="M211 46h47v60h-47q-22 0-22-22V68q0-22 22-22Z" fill="var(--sun)"/>
+              <rect x="252" y="35" width="23" height="82" rx="9" fill="var(--sun)"/>
+              <path d="M208 67v6m22-6v6m-19 11q8 8 16 0"/>
+            </g>
+            <g class="socket">
+              <path class="wire" d="M359 75C455-14 477 157 612 75"/>
+              <path class="cord" d="M359 75C455-14 477 157 612 75"/>
+              <path d="M304 46h44q23 0 23 22v16q0 22-23 22h-44Z" fill="white"/>
+              <rect x="278" y="35" width="32" height="82" rx="9" fill="white"/>
+              <path d="M329 67v6m22-6v6m-19 11q8 8 16 0"/>
+            </g>
+            <path class="pop" d="m265 35-17-20m33 15 4-27m14 34 19-17m-52 94-16 21m33-16 2 26m15-33 20 20"/>
+          </svg>
+          <img class="icon" src="icons/claude.webp" alt="">
+        </div>
+        <button class="cta" type="button" aria-pressed="false" disabled>Disconnect Claude</button>
+        <p class="note">Disconnecting won’t erase what Claude already read</p>
+      </div>
+    </section>
+    </div>
 
     <section class="split">
       <div class="works">
-        <div class="logos"><img src="icons/chatgpt.webp" alt=""><img src="icons/claude.webp" alt=""></div>
-        <h2>Use ChatGPT on the web, and Claude on the web and your&nbsp;phone.</h2>
+        <h2>Where it works</h2>
+        <p>For web access, paste your Mac’s public Full Circle address into your chat app</p>
         <div class="add">
-          <a class="cta" href="https://chatgpt.com/plugins" target="_blank" rel="noopener">Add to ChatGPT</a>
-          <a class="cta" href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Add to Claude</a>
+          <div><img class="icon" src="icons/chatgpt.webp" alt=""><span>Web only</span><a class="cta" href="https://chatgpt.com/plugins" target="_blank" rel="noopener">Add to ChatGPT</a></div>
+          <div><img class="icon" src="icons/claude.webp" alt=""><span>Web and phone</span><a class="cta" href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Add to Claude</a></div>
         </div>
-        <p>Copy your Full&nbsp;Circle address from the app, then paste it there.</p>
       </div>
       <div class="open">
-        <div class="logos"><img src="icons/github.webp" alt=""></div>
-        <h2>Open source, so anyone can check&nbsp;it.</h2>
-        <a class="cta light" href="https://github.com/Full-Circle-Memory/full-circle">View on GitHub</a>
+        <h2>Open source</h2>
+        <p>Check how Full Circle reads your apps and what happens when you flip a switch</p>
+        <a class="cta light" href="https://github.com/Full-Circle-Memory/full-circle"><img class="icon" src="icons/github.webp" alt="">View on GitHub</a>
       </div>
     </section>
 
     <section class="faq wide">
       <h2>Questions</h2>
       <div>
-        <details open><summary>Can it send or change anything?</summary><p>No. It can’t send a text, move a meeting or delete a file.</p></details>
-        <details><summary>Who else sees what my AI reads?</summary><p>The company that makes that AI, the same as anything you type in a chat.</p></details>
-        <details><summary>What does the paid version add?</summary><p>We run Full Circle for you, so there is less to set up. <a href="pricing.html">See pricing</a></p></details>
-        <details><summary>What if I stop using it?</summary><p>Delete the app. Your messages, notes and files stay where they are.</p></details>
+        <details id="imports" open>
+          <summary>Which chats can I bring over?</summary>
+          <p>Add the file you get from ChatGPT when you export your chats. Claude Code sessions come in on their own. Imports from the Claude app and claude.ai are planned.</p>
+        </details>
+        <details><summary>Does my Mac need to be awake?</summary><p>Yes, your Mac needs to be awake and reachable for a connected AI to read your apps</p></details>
+        <details><summary>Can it send or change anything?</summary><p>Full Circle is read only. It can’t send a message, edit a note or delete a file.</p></details>
+        <details><summary>Who sees what my AI reads?</summary><p>What your AI reads goes to the company that makes it. Full Circle logs each request on your Mac, including blocked ones. <a href="privacy.html">Read about privacy</a></p></details>
+        <details><summary>How much does it cost?</summary><p>The Mac app is free. A paid version with less setup is planned. <a href="pricing.html">Compare plans</a></p></details>
       </div>
     </section>
 
-    <section class="get">
-      <img src="art/pack-open.svg" width="280" height="360" alt="">
+    <div id="get">
+    <section class="get pack">
+      <img src="art/pack-open.svg" alt="">
       <div>
-        <h2>Get Full&nbsp;Circle for Mac.</h2>
+        <h2>Take your chats<br> with you</h2>
         <a class="cta big" href="https://github.com/Full-Circle-Memory/full-circle/releases/latest">Download for Mac</a>
-        <p class="note">Needs an M1 Mac or newer, with macOS 13 or later.</p>
+        <p class="note">Free for M1 Macs and newer with macOS 13.5+</p>
       </div>
     </section>
+    </div>
   </main>
   <footer class="wide">
     <a class="brand" href="index.html"><img class="mark" src="brand/symbol.svg" alt=""><img class="word" src="brand/wordmark.svg" alt="Full Circle"></a>

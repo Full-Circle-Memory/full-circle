@@ -1,9 +1,11 @@
 // Streamable HTTP MCP endpoint, one URL per paired AI: POST /mcp/<token>. AIs on the web come in
 // through public.mjs with an OAuth access token and share everything from `serve` down.
 // Stateless JSON responses (no server-initiated stream needed for these tools).
+import { createRequire } from "node:module";
 import { emit } from "./events.mjs";
 import { createLimiter, findByToken } from "./security.mjs";
 
+const APP_VERSION = createRequire(import.meta.url)("../package.json").version;
 const GRAPH_TOOLS = new Set(["life_areas", "find_entity", "neighbors"]);
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
@@ -261,7 +263,7 @@ export function createMcp(store, policy, opts = {}) {
           return reply({
             protocolVersion: v,
             capabilities: { tools: { listChanged: false } },
-            serverInfo: { name: "full-circle", title: "Full Circle", version: "0.3.0" },
+            serverInfo: { name: "full-circle", title: "Full Circle", version: APP_VERSION },
             instructions:
               "Full Circle holds the user's personal context from their Macs (Bee, calendar, messages, notes, files, browsing, coding sessions...). " +
               "Call list_sources first to see what you may read. For broad questions start with life_areas; for a person, project or place use find_entity, then neighbors. Use search for questions about their life, timeline for a day, where_was_i for where they were and the local time there, people for a person, " +

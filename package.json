@@ -2,7 +2,7 @@
   "name": "one-context",
   "productName": "Full Circle",
   "license": "AGPL-3.0-only",
-  "version": "1.0.0",
+  "version": "0.1.1",
   "description": "Full Circle: a Mac app that lets the AIs you pick read the apps you choose.",
   "main": "index.js",
   "scripts": {

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 285" fill="none" stroke="#10100e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M20 267q144-5 205 0m260 1q100-6 217 0"/>
+  <g id="visitor">
+    <path d="M61 194q13 19 0 56m40-57q-5 22 15 49" stroke-width="7"/>
+    <path fill="#fff" d="M49 264q-4-14 12-21 16-6 29 12 4 6-1 8Z"/>
+    <path fill="#fff" d="M112 256q-17-7-4-23 8-9 27-8 6 0 4 6Z"/>
+    <path d="M61 143q-44-10-45 36m110-12q27 6 39-28" stroke-width="7"/>
+    <path fill="#fff" d="M11 174q12-4 18 8 7 14-1 16-4 1-6-6-3 14-11 7-11-9 0-25Z"/>
+    <path fill="#fff" d="M147 139q-1-23 12-26 3-12 14-7 12 3 7 15 7 3 2 13 7 14-11 17-12 1-24-12Z"/>
+    <path d="m180 121-8 1m10 12h-8M153 119q8-8 12 1t-6 11" stroke-width="3.5"/>
+    <path d="m147 91-11-18m33 11 1-24m-36 45-19-8"/>
+  </g>
+  <use href="#visitor" transform="translate(720 0) scale(-1 1)"/>
+  <rect x="192" y="20" width="336" height="225" rx="19" fill="#fff"/>
+  <rect x="206" y="35" width="308" height="195" rx="7" fill="#c6e6ff"/>
+  <path fill="#10100e" d="M332 36h56q0 9-10 9h-36q-10 0-10-9Z"/>
+  <circle cx="254" cy="84" r="20" fill="#ffdf38"/>
+  <path d="m252 52-1-6m-26 16-5-4m1 28-5 2m15 21-4 5m48-51 6-7" stroke-width="3.5"/>
+  <path fill="#fff" d="M439 99q-2-14 13-14c2-28 37-25 37-3q16-2 13 17Z"/>
+  <path fill="#fff" d="M217 145q0-16 14-15 8-24 25-3 16-2 15 18Z"/>
+  <path fill="#ffdf38" d="M277 139 360 78l83 63v89H277Z"/>
+  <path fill="#fff" d="M398 106V78h23v45Z"/>
+  <path fill="#ffb6cb" d="M250 140 351 66q9-7 19 0l100 74-13 18-97-71-97 71Z"/>
+  <path fill="#fff" d="M293 158h30v36h-30zm104 0h30v36h-30Z"/>
+  <path d="M308 159v33m-14-17h28m90-16v33m-14-17h28" stroke-width="3"/>
+  <path fill="#ffc08a" d="M336 230v-62a24 24 0 0 1 48 0v62Z"/>
+  <path d="M351 167v6m17-6v6m-16 10q8 10 15 0"/>
+  <circle cx="373" cy="208" r="3" fill="#10100e"/>
+  <path fill="#a5dc9d" d="M214 230q-3-30 20-30 7-37 39-21 9 6 10 23 29-8 29 28Zm194 0q-2-31 25-26c-1-38 43-39 47-4q25-1 26 30Z"/>
+  <path d="m253 212-7-8m7 8 9-12m202 17-8-9m8 9 6-13" stroke-width="3.5"/>
+  <path fill="#fff" d="M153 245h414q-1 23-28 23H181q-27 0-28-23Z"/>
+  <path d="M329 246h62" stroke-width="10"/>
+</svg>

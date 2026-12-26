@@ -22,14 +22,17 @@ scripts/release-notarize.sh   # notarize and staple the app and the DMG, Gatekee
 
 - [x] **(owner)** Developer ID Application certificate in the build Mac's Keychain. See
       [SIGNING.md](SIGNING.md).
-- [ ] Bump `CFBundleShortVersionString` and `CFBundleVersion` in `native/macos/build.sh`.
+- [ ] Bump `CFBundleShortVersionString` and `CFBundleVersion` in `native/macos/build.sh`, and
+      `version` in `package.json`, `app/package.json` and `server/package.json`. The git tag uses
+      the same number.
 - [ ] Build with the Developer ID identity (`OC_SIGN_ID="Developer ID Application: ..."`),
       hardened runtime on, secure timestamp on (the release build must not pass
       `--timestamp=none`).
 - [ ] `codesign --verify --deep --strict` passes, and `codesign -dv` shows
       `flags=0x10000(runtime)` on the app, `node` and `octool`.
 - [ ] **(owner)** Store the notary login once: `xcrun notarytool store-credentials full-circle`.
-- [ ] Notarize with `xcrun notarytool submit --wait`.
+- [ ] Notarize with `xcrun notarytool submit --wait`. Unlock the Mac first: "No Keychain password item
+      found" most likely means the screen is locked.
 - [ ] Staple the ticket: `xcrun stapler staple "Full Circle.app"`, then the same for the DMG.
 - [ ] `spctl --assess --type execute -vv "Full Circle.app"` says "Notarized Developer ID".
 - [ ] Make the DMG (app plus an Applications link). Sign, notarize and staple the DMG too.

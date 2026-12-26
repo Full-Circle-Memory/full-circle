@@ -165,7 +165,7 @@ export function createApi({ store, sync, policy, peers, graph = null, remote = n
   /** opts.open: no UI token needed (health checks, browser callbacks). The Host/Origin guard still applies. */
   const on = (method, pattern, fn, opts = {}) => routes.push({ method, re: new RegExp(`^${pattern.replace(/:(\w+)/g, "(?<$1>[^/]+)")}$`), fn, open: !!opts.open });
 
-  on("GET", "/api/health", () => ({ ok: true, version: "0.5.0" }), { open: true });
+  on("GET", "/api/health", () => ({ ok: true, version: APP_VERSION }), { open: true });
   on("GET", "/api/state", () => state());
 
   on("GET", "/api/sources/:id", ({ id }, q) => {

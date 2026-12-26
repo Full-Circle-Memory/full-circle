@@ -45,7 +45,7 @@ try {
         broken: [...document.images].filter(i => !i.naturalWidth).map(i => i.src),
         clipped: [...document.querySelectorAll('h1,h2,h3,p,a,button,li,summary,.read,.read span,.apps li')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || e.getBoundingClientRect().right > innerWidth + 1).map(e => e.className + ' ' + e.textContent.trim().slice(0, 40)),
         nav: innerWidth - document.querySelector('nav .cta').getBoundingClientRect().right,
-        title: document.title, text: document.body.innerText, brands: [...document.querySelectorAll('.brand')].map(e => e.textContent.trim()),
+        title: document.title, text: document.body.innerText, brands: [...document.querySelectorAll('.brand')].map(e => e.querySelector('.word').alt),
         meta: [...document.querySelectorAll('meta[content]')].map(m => m.content),
         waitlist: /waitlist/i.test(document.documentElement.outerHTML),
         downloads: [...document.querySelectorAll('.cta')].filter(a => /Download/.test(a.textContent)).map(a => a.href)
@@ -60,13 +60,11 @@ try {
       assert.ok(check.downloads.length && check.downloads.every(h => h === DOWNLOAD));
       if (name === 'index') {
         assert.deepEqual(await page.locator('.add a').evaluateAll(links => links.map(a => a.href)), CONNECT);
-        await page.click('.picker button:last-child');
-        assert.match(await page.innerText('#answer'), /^You promised Maya/);
-        await page.click('[data-app=messages]');
-        assert.equal(await page.getAttribute('[data-app=messages]', 'aria-checked'), 'false');
-        assert.match(await page.innerText('.read:first-child'), /tried to read Messages\s+Blocked/);
-        await page.click('[data-app=mail]');
-        assert.match(await page.innerText('.read:first-child'), /read Mail\s+Just now/);
+        const plug = page.locator('button[aria-pressed]');
+        await plug.click();
+        assert.equal(await plug.innerText(), 'Reconnect Claude');
+        await plug.click();
+        assert.equal(await plug.innerText(), 'Disconnect Claude');
       }
       if (name !== 'privacy') {
         await page.locator('summary').last().click();
