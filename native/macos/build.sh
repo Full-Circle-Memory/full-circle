@@ -25,9 +25,9 @@ cat > "$out/Contents/Info.plist" <<PLIST
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleIconName</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.5</string>
-  <key>CFBundleVersion</key><string>5</string>
-  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>CFBundleShortVersionString</key><string>0.5.0</string>
+  <key>CFBundleVersion</key><string>6</string>
+  <key>LSMinimumSystemVersion</key><string>13.5</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
   <key>NSAppleEventsUsageDescription</key><string>Full Circle shows the folder picker and reads from apps you choose. Nothing is changed.</string>
@@ -53,7 +53,10 @@ if [ -z "$SIGN" ]; then
 fi
 # Hardened runtime on every binary (blocks code injection, DYLD_* env, unsigned libraries).
 # Entitlements are the minimum each one needs: node gets JIT only, the app gets the privacy prompts.
-sign() { codesign --force --sign "$SIGN" --timestamp=none --options runtime "$@"; }
+# Notarization needs Apple's secure timestamp, so Developer ID builds get one. Local builds stay offline.
+stamp="--timestamp=none"
+case "$SIGN" in "Developer ID Application:"*) stamp="--timestamp" ;; esac
+sign() { codesign --force --sign "$SIGN" "$stamp" --options runtime "$@"; }
 sign --identifier com.onecontext.node --entitlements "$here/node.entitlements" "$out/Contents/MacOS/node"
 sign --identifier com.onecontext.octool "$out/Contents/MacOS/octool"
 sign --identifier com.onecontext.app --entitlements "$here/app.entitlements" "$out"

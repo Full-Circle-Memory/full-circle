@@ -13,7 +13,14 @@ Apple Developer account, GitHub admin rights, or both.
 
 ## Build and sign
 
-- [ ] **(owner)** Developer ID Application certificate in the build Mac's Keychain. See
+Two commands do everything below except the version bump. The DMG and its checksum land in `dist/`.
+
+```
+scripts/release-dmg.sh        # build, sign with the Developer ID, check, pack the DMG
+scripts/release-notarize.sh   # notarize and staple the app and the DMG, Gatekeeper check, SHA256SUMS.txt
+```
+
+- [x] **(owner)** Developer ID Application certificate in the build Mac's Keychain. See
       [SIGNING.md](SIGNING.md).
 - [ ] Bump `CFBundleShortVersionString` and `CFBundleVersion` in `native/macos/build.sh`.
 - [ ] Build with the Developer ID identity (`OC_SIGN_ID="Developer ID Application: ..."`),
@@ -21,7 +28,8 @@ Apple Developer account, GitHub admin rights, or both.
       `--timestamp=none`).
 - [ ] `codesign --verify --deep --strict` passes, and `codesign -dv` shows
       `flags=0x10000(runtime)` on the app, `node` and `octool`.
-- [ ] **(owner)** Notarize with `xcrun notarytool submit --wait`.
+- [ ] **(owner)** Store the notary login once: `xcrun notarytool store-credentials full-circle`.
+- [ ] Notarize with `xcrun notarytool submit --wait`.
 - [ ] Staple the ticket: `xcrun stapler staple "Full Circle.app"`, then the same for the DMG.
 - [ ] `spctl --assess --type execute -vv "Full Circle.app"` says "Notarized Developer ID".
 - [ ] Make the DMG (app plus an Applications link). Sign, notarize and staple the DMG too.
@@ -61,9 +69,8 @@ Use a Mac (or a fresh macOS user) with no Node, no Xcode tools and no old Full C
 
 - [ ] Every relative link in the README, SUPPORT.md and docs/ resolves to a real file.
 - [ ] Every link on the landing page and privacy page works, GitHub and Download included.
-      Download shows an empty page until there is a release. Then run `node scripts/verify-landing.mjs`.
-- [ ] Replace "build from source" in the README Quick Start with the download link once the
-      signed DMG is published.
+      Then run `node scripts/verify-landing.mjs`.
+- [x] The README Quick Start links to the download.
 - [ ] Write the changelog entry in the GitHub release: what's new, what's fixed, anything a user
       must do.
 
@@ -92,11 +99,8 @@ These release gates are checked by hand today. Each one should become a CI test.
 
 ## Not built yet
 
-- **Signed releases.** Today the app is built from source and signed ad-hoc or with a personal
-  Apple Development certificate. Needs **(owner)**: Apple Developer Program membership and a
-  Developer ID certificate.
 - **Auto-update** with Sparkle 2: an appcast, EdDSA-signed updates, and an update check in the
-  menu bar. Needs signed releases first, and **(owner)** to host the appcast and hold the
+  menu bar. Needs **(owner)** to host the appcast and hold the
   signing key.
 - **Opt-in crash report submission.** Today the user copies diagnostics by hand. A future
   version could offer to send a crash report, off by default and shown before sending.

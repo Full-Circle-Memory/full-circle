@@ -46,9 +46,13 @@ function rowState(r: Row, p: Perms | null, d: DaemonPerms | null): PermState {
 export function usePerms(pollMs = 2000) {
   const [native, setNative] = useState<Perms | null>(null);
   const [daemon, setDaemon] = useState<DaemonPerms | null>(null);
+  // One check at a time: a sync sends "sources" in bursts, and the next poll covers what we skip.
+  const busy = useRef(false);
   const load = async () => {
-    if (window.ocNative) window.ocNative.perms().then(setNative).catch(() => {});
-    api<DaemonPerms>("/api/permissions").then(setDaemon).catch(() => {});
+    if (busy.current) return;
+    busy.current = true;
+    await Promise.allSettled([window.ocNative?.perms().then(setNative), api<DaemonPerms>("/api/permissions").then(setDaemon)]);
+    busy.current = false;
   };
   useEffect(() => {
     load();

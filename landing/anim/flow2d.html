@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Full Circle</title>
+<style>
+  @font-face {
+    font-family: Inter;
+    font-weight: 100 900;
+    src: url(../fonts/Inter-100-900-latin.woff2) format("woff2");
+  }
+
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #ffdf38;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    stroke-width: 6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  text {
+    font-family: Inter, system-ui, sans-serif;
+    font-weight: 720;
+    font-size: 46px;
+    letter-spacing: -.035em;
+    text-anchor: middle;
+    fill: #10100e;
+  }
+</style>
+</head>
+<body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg"
+     role="img" aria-label="Your apps, Full Circle, Every AI"></svg>
+
+<script>
+const D = 8;
+const INK = '#10100e';
+const SUN = '#ffdf38';
+const WHITE = '#ffffff';
+const COLORS = ['#ffb6cb', '#c6e6ff', '#ffc08a'];
+
+const APPS = ['imessage', 'applecalendar', 'apple-notes'];
+const AIS = ['chatgpt', 'claude', 'gemini'];
+
+const q = new URLSearchParams(location.search);
+const portrait = q.get('layout') === 'portrait' ||
+  (!q.get('layout') && innerHeight > innerWidth);
+
+const W = portrait ? 1080 : 1600;
+const H = portrait ? 1350 : 900;
+
+const C = portrait ? 540 : 407;
+const STEP = portrait ? 276 : 222;
+const SRC = portrait ? 234 : 240;
+const HUB = portrait ? 675 : 800;
+const DST = portrait ? 1116 : 1360;
+
+const TILE = portrait ? 80 : 90;
+const R = portrait ? 178 : 208;
+const PW = portrait ? 52 : 64;
+const PH = portrait ? 60 : 75;
+const FOLD = portrait ? 30 : 38;
+
+const LANE = portrait ? 410 : 464;
+const ALONG = portrait ? PH : PW;
+const OUT = HUB + R + ALONG + (portrait ? 27 : 34);
+const DOCK = DST - TILE - ALONG + (portrait ? 18 : 22);
+
+const s = document.getElementById('s');
+const NS = 'http://www.w3.org/2000/svg';
+s.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+function el(tag, attrs = {}, parent = s) {
+  const node = document.createElementNS(NS, tag);
+  for (const key in attrs) node.setAttribute(key, attrs[key]);
+  parent.appendChild(node);
+  return node;
+}
+
+const set = (g, value) => g.setAttribute('transform', value);
+const move = (x, y) => `translate(${x} ${y})`;
+const mix = (a, b, p) => a + (b - a) * p;
+const clamp = x => Math.max(0, Math.min(1, x));
+
+// u follows the flow; v runs across it. Artwork stays upright.
+const point = (u, v) => portrait ? [v, u] : [u, v];
+const at = (u, v) => move(...point(u, v));
+const slot = i => (i - 1) * STEP;
+
+function ease(t, a, b) {
+  const x = clamp((t - a) / (b - a));
+  return x * x * (3 - 2 * x);
+}
+
+function image(parent, href, x, y, width, height = width) {
+  return el('image', {
+    href, x, y, width, height,
+    preserveAspectRatio: 'xMidYMid meet'
+  }, parent);
+}
+
+el('rect', { width: W, height: H, fill: SUN });
+
+const paperLayer = el('g');
+const tileLayer = el('g');
+const labelLayer = el('g');
+
+function paper(color) {
+  const g = el('g', { transform: 'scale(0)' }, paperLayer);
+  const w = PW, h = PH, f = FOLD;
+
+  const edge = `M${-w} ${-h} H${w-f} L${w} ${-h+f}
+                V${h} H${-w} Z`;
+
+  el('path', { d: edge, fill: color || COLORS[0] }, g);
+
+  if (!color) {
+    el('rect', {
+      x: -w, y: -h/3,
+      width: 2*w, height: 4*h/3,
+      fill: COLORS[1]
+    }, g);
+
+    el('rect', {
+      x: -w, y: h/3,
+      width: 2*w, height: 2*h/3,
+      fill: COLORS[2]
+    }, g);
+  }
+
+  el('path', { d: edge, fill: 'none', stroke: INK }, g);
+
+  el('path', {
+    d: `M${w-f} ${-h} V${-h+f} H${w} Z`,
+    fill: WHITE,
+    stroke: INK
+  }, g);
+
+  return g;
+}
+
+const incoming = COLORS.map(paper);
+const wings = [paper(), paper()];
+const master = paper();
+
+function pose(g, u, v, angle, visible, scale = 1) {
+  g.setAttribute('stroke-width', 6 / scale);
+  set(g, visible
+    ? `${at(u, C + v)} rotate(${angle}) scale(${scale})`
+    : 'scale(0)');
+}
+
+function tile(name, u, v) {
+  const r = TILE;
+  const g = el('g', { transform: at(u, v) }, tileLayer);
+
+  const shape = {
+    x: -r, y: -r,
+    width: 2*r, height: 2*r,
+    rx: portrait ? 36 : 40
+  };
+
+  el('rect', {
+    ...shape, fill: INK, transform: move(6, 8)
+  }, g);
+
+  const face = el('g', {}, g);
+
+  el('rect', { ...shape, fill: WHITE, stroke: INK }, face);
+
+  const size = portrait ? 110 : 124;
+  image(face, `../icons/${name}.webp`, -size/2, -size/2, size);
+
+  return { g, face, u, v };
+}
+
+const sources = APPS.map((name, i) => tile(name, SRC, C + slot(i)));
+const targets = AIS.map((name, i) => tile(name, DST, C + slot(i)));
+
+function press(tile, amount) {
+  set(tile.face, move(5 * amount, 7 * amount));
+}
+
+const memory = el('g', { transform: at(HUB, C) }, tileLayer);
+
+el('circle', {
+  r: R, fill: INK, transform: move(6, 8)
+}, memory);
+
+const disc = el('g', {}, memory);
+
+el('circle', { r: R, fill: WHITE }, disc);
+
+// The band extends under the ink outline, leaving no white hairline.
+const INNER = .85 * R;
+const BAND = R - INNER;
+const ORIGIN = portrait ? -90 : 180;
+
+const rim = el('g', {
+  fill: 'none',
+  'stroke-width': BAND,
+  'stroke-linecap': 'butt'
+}, disc);
+
+// Paint back to front so adjacent colors share a clean edge.
+const arcs = [...COLORS].reverse().map(stroke =>
+  el('circle', {
+    r: R - BAND/2,
+    pathLength: 360,
+    stroke,
+    'stroke-dasharray': '0 360'
+  }, rim)
+);
+
+function drawRim(head, tail) {
+  set(rim, `rotate(${ORIGIN + tail})`);
+
+  arcs.forEach((arc, i) => {
+    const end = Math.min(head, 360 - 120*i);
+    // Below a few degrees an arc is only a hairline.
+    const length = end - tail > 3 ? end - tail : 0;
+
+    arc.setAttribute('stroke-dasharray',
+      length === 360 ? 'none' : `${length} 360`
+    );
+  });
+}
+
+el('circle', { r: R, fill: 'none', stroke: INK }, disc);
+
+// The spiral's ink reaches .51 of its width from center. Keep that clear of the rim at peak overshoot.
+const PEAK = 1.075;
+const LIFT = .21 * R;
+const CLEAR = .06 * R;
+const ASPECT = 684 / 688;
+
+const symbolWidth =
+  (INNER - CLEAR - LIFT) / (PEAK * .51);
+
+const symbolHeight = symbolWidth * ASPECT;
+const symbol = el('g', {}, disc);
+
+image(
+  symbol, '../brand/symbol.svg',
+  -symbolWidth/2, -symbolHeight/2,
+  symbolWidth, symbolHeight
+);
+
+// The wordmark's furthest corner is at radius .8061R.
+const wordWidth = .98 * R;
+
+image(
+  disc, '../brand/wordmark.svg',
+  -wordWidth/2, .44 * R,
+  wordWidth, wordWidth * 392 / 1920
+);
+
+const labels = [];
+
+function label(text, x, y) {
+  const g = el('g', { transform: move(x, y) }, labelLayer);
+  const node = el('text', {}, g);
+  node.textContent = text;
+  labels.push(node);
+}
+
+if (portrait) {
+  label('Your apps', 540, 100);
+  label('Every AI', 540, 1250);
+} else {
+  label('Your apps', SRC, 785);
+  label('Every AI', DST, 785);
+}
+
+function fitLabels() {
+  for (const node of labels) {
+    const b = node.getBBox();
+    const k = Math.min(1, 260 / b.width, 52 / b.height);
+
+    set(node,
+      `scale(${k}) ${move(-b.x-b.width/2, -b.y-b.height/2)}`
+    );
+  }
+}
+
+const fan = portrait
+  ? [[-29, -5, -17], [29, -5, 15], [0, 8, -6]]
+  : [[-34, -12, -17], [34, -12, 15], [0, 18, -6]];
+
+function render(seconds) {
+  let t = seconds % D;
+  if (t < 0) t += D;
+
+  const E = (a, b) => ease(t, a, b);
+  const beat = (a, peak, b) => E(a, peak) - E(peak, b);
+
+  // 0.00–2.18: three pickups, one growing loose stack.
+  const collect = STEP * (
+    E(.54, 1.24) + E(1.28, 1.98) - 1
+  );
+
+  // 2.18–3.50: straighten and feed the stack into the disc.
+  const gather = E(2.18, 3.03);
+  const loose = 1 - E(2.56, 3.33);
+  const take = E(2.93, 3.50);
+
+  incoming.forEach((g, i) => {
+    const start = .02 + i * .74;
+    const pop = E(start, start + .62);
+    const [dx, dy, tilt] = fan[i];
+
+    const du = portrait ? dy : dx;
+    const dv = portrait ? dx : dy;
+
+    const lane = LANE + du * loose
+               + (portrait ? 3 : 22) * gather;
+
+    const u = mix(
+      mix(SRC, lane, pop),
+      HUB - R + ALONG + 24,
+      take
+    );
+
+    const v = mix(
+      slot(i),
+      collect * (1 - gather) + dv * loose,
+      pop
+    ) * (1 - take);
+
+    pose(g, u, v, tilt * pop * loose, pop > 0 && take < 1);
+    press(sources[i], beat(start, start + .15, start + .43));
+  });
+
+  // 3.08–4.44: the clockwise sweep catches the spiral's whip.
+  const HIT = 4.44;
+  const wind = E(3.30, 3.75);
+  const whip = E(3.75, HIT);
+  const catchTurn = E(HIT, 4.73);
+  const rest = E(4.73, 4.94);
+
+  const angle = -32 * wind
+              + 409 * whip
+              - 20 * catchTurn
+              + 3 * rest;
+
+  const size = 1
+             - .045 * beat(3.30, 3.75, 3.99)
+             + (PEAK - 1) * beat(3.80, 4.26, 4.66)
+             - .012 * beat(4.45, 4.70, 4.94);
+
+  set(symbol,
+    `${move(0, -LIFT)} rotate(${angle % 360}) scale(${size})`
+  );
+
+  const sweep = .45 * E(3.08, HIT) + .55 * whip;
+  const unwind = E(4.84, 5.52);
+
+  drawRim(360 * sweep, 360 * unwind);
+
+  const stamp = beat(4.32, HIT, 4.69);
+  set(disc, move(5 * stamp, 7 * stamp));
+
+  // 4.86–5.52: start fully inside the curved rim, then unfold.
+  const emerge = E(4.86, 5.52);
+  const sheetSize = .25 + .75 * E(4.94, 5.32);
+
+  const lip = HUB + R + (portrait ? 8 : 6);
+
+  const front = mix(lip - 10, OUT + ALONG, emerge);
+  const exit = front - ALONG * sheetSize;
+
+  // 5.54–6.59: quick separation, softer alignment, one landing.
+  const spread = .76 * E(5.54, 5.82)
+               + .24 * E(5.54, 6.27);
+
+  const copySize = .64 + .36 * E(5.68, 6.00);
+  const drive = E(5.72, 6.59) ** 1.4;
+  const settle = E(6.59, 6.87);
+  const tuck = E(7.18, 7.90);
+
+  const arrive = mix(exit, DOCK + 8, drive) - 8 * settle;
+  const u = mix(arrive, DST, tuck);
+
+  const visible = emerge > 0 && tuck < 1;
+
+  pose(master, u, 0, 0, visible, sheetSize);
+
+  pose(
+    wings[0], u, -STEP * spread, 0,
+    visible && spread > 0, copySize
+  );
+
+  pose(
+    wings[1], u, STEP * spread, 0,
+    visible && spread > 0, copySize
+  );
+
+  const impact = beat(6.31, 6.59, 6.87);
+  const accept = beat(7.30, 7.57, 7.98);
+
+  targets.forEach(tile => {
+    set(tile.g, at(tile.u + 7 * impact, tile.v));
+    press(tile, .8 * impact + .65 * accept);
+  });
+}
+
+window.__D = D;
+window.__render = render;
+window.__ready = false;
+
+async function start() {
+  const urls = [...new Set(
+    [...s.querySelectorAll('image')].map(n => n.getAttribute('href'))
+  )];
+
+  await Promise.all([
+    document.fonts.load('720 46px Inter', 'Your apps Every AI'),
+    ...urls.map(src => new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = resolve;
+      im.onerror = () => reject(new Error(`Cannot load ${src}`));
+      im.src = src;
+    }))
+  ]);
+
+  await document.fonts.ready;
+  fitLabels();
+  render(0);
+  window.__ready = true;
+
+  if (q.get('capture') === '1') return;
+
+  const startTime = performance.now();
+
+  function loop(now) {
+    render((now - startTime) / 1000);
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+}
+
+start().catch(console.error);
+</script>
+</body>
+</html>

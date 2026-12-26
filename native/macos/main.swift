@@ -37,10 +37,53 @@ final class DragStrip: NSView {
     override func mouseDown(with e: NSEvent) { window?.performDrag(with: e) }
 }
 
+/** The daemon and its tool as they look inside our bundle, under the current or the old app name. */
+let OUR_CHILD = try! NSRegularExpression(pattern: "/(Full Circle|One Context)\\.app/Contents/MacOS/(node|octool)$")
+
+/** Children of ours whose app is gone (force quit, crash), found by parent launchd and launch path. */
+func orphans() -> [pid_t] {
+    var pids = [pid_t](repeating: 0, count: 8192)
+    let n = Int(proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.size)))
+    return pids.prefix(max(0, n)).filter { pid in
+        var info = proc_bsdinfo()
+        let size = Int32(MemoryLayout<proc_bsdinfo>.size)
+        guard pid > 1, proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size, info.pbi_ppid == 1, info.pbi_uid == getuid() else { return false }
+        // The launch path, not proc_pidpath: an update may have deleted the file it runs from.
+        var mib = [CTL_KERN, KERN_PROCARGS2, pid], len = 0
+        guard sysctl(&mib, 3, nil, &len, nil, 0) == 0, len > 4 else { return false }
+        var buf = [CChar](repeating: 0, count: len + 1)
+        guard sysctl(&mib, 3, &buf, &len, nil, 0) == 0, len > 4 else { return false }
+        let path = buf.withUnsafeBufferPointer { String(cString: $0.baseAddress! + 4) }
+        return OUR_CHILD.firstMatch(in: path, range: NSRange(path.startIndex..., in: path)) != nil
+    }
+}
+
+/**
+ * End these processes and everything in their process groups: SIGTERM, up to `grace` seconds, then
+ * SIGKILL. Plain system calls only, so it still works when the app itself is stuck.
+ */
+func endProcesses(_ pids: [pid_t], grace: Double) {
+    func signal(_ sig: Int32) { for p in pids { if kill(-p, sig) != 0 { kill(p, sig) } } }
+    // waitpid collects our own child; a process we didn't start answers ECHILD and kill() tells.
+    func gone(_ p: pid_t) -> Bool { var st: Int32 = 0; return waitpid(p, &st, WNOHANG) == p || kill(p, 0) != 0 }
+    var left = pids
+    signal(SIGTERM)
+    let until = Date().addingTimeInterval(grace)
+    while true {
+        left.removeAll(where: gone)
+        if left.isEmpty || Date() > until { break }
+        usleep(20_000)
+    }
+    signal(SIGKILL) // also ends helpers that outlived the daemon
+    let hard = Date().addingTimeInterval(0.3)
+    while !left.isEmpty && Date() < hard { left.removeAll(where: gone); usleep(10_000) }
+}
+
+/** Keeps the local daemon running, from its own thread so the window never waits on it. */
 final class Daemon {
-    var proc: Process?
-    var ownsProcess = false
-    var quitting = false
+    private let lock = NSLock()
+    private var pid: pid_t = 0
+    private var quitting = false
     let logURL: URL = {
         let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/One Context")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
@@ -60,11 +103,35 @@ final class Daemon {
         return ok
     }
 
-    /** Start the bundled daemon unless one is already answering (dev server or a previous launch). */
-    func start() {
-        if healthy() { return }
+    func start() { Thread.detachNewThread { self.supervise() } }
+
+    /**
+     * Clear what a force quit left behind, then run the bundled daemon and restart it if it dies.
+     * One we don't own (a dev server) is used as it is, and replaced with ours once it stops.
+     */
+    private func supervise() {
+        var pause = 1.0
+        while !stopped() {
+            let stale = orphans()
+            if !stale.isEmpty {
+                NSLog("Full Circle: ending \(stale.count) process(es) left by an earlier run")
+                endProcesses(stale, grace: 1)
+            }
+            if healthy() { sleep(2); continue }
+            let began = Date()
+            if let ended = spawn() { ended.wait() }
+            // A daemon that can't stay up (port taken) is retried less and less often.
+            pause = Date().timeIntervalSince(began) > 30 ? 1 : min(pause * 2, 30)
+            if !stopped() { Thread.sleep(forTimeInterval: pause) }
+        }
+    }
+
+    private func stopped() -> Bool { lock.lock(); defer { lock.unlock() }; return quitting }
+
+    /** Start the bundled daemon. The semaphore fires when it exits. */
+    private func spawn() -> DispatchSemaphore? {
         let b = Bundle.main
-        guard let node = b.url(forAuxiliaryExecutable: "node"), let res = b.resourceURL else { return }
+        guard let node = b.url(forAuxiliaryExecutable: "node"), let res = b.resourceURL else { return nil }
         let p = Process()
         p.executableURL = node
         p.arguments = ["--disable-warning=ExperimentalWarning", res.appendingPathComponent("server/src/main.mjs").path]
@@ -73,26 +140,81 @@ final class Daemon {
         env["OC_WEB_DIR"] = res.appendingPathComponent("web").path
         if let tool = b.url(forAuxiliaryExecutable: "octool") { env["OC_TOOL"] = tool.path }
         env["PATH"] = (env["PATH"] ?? "/usr/bin:/bin") + ":/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin"
+        env["OC_PARENT_PIPE"] = "1"
         p.environment = env
+        // We never write to this pipe. macOS closes it when the app goes, even on a force quit, and
+        // the daemon exits when it sees that.
+        let alive = Pipe()
+        p.standardInput = alive
         if !FileManager.default.fileExists(atPath: logURL.path) {
             FileManager.default.createFile(atPath: logURL.path, contents: nil, attributes: [.posixPermissions: 0o600])
         }
         if let h = try? FileHandle(forWritingTo: logURL) { h.seekToEndOfFile(); p.standardOutput = h; p.standardError = h }
+        let ended = DispatchSemaphore(value: 0)
         p.terminationHandler = { [weak self] _ in
-            guard let self = self, !self.quitting else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.start() }
+            _ = alive // held open for as long as the daemon runs
+            if let self = self { self.lock.lock(); self.pid = 0; self.lock.unlock() }
+            ended.signal()
         }
-        do { try p.run(); proc = p; ownsProcess = true } catch { NSLog("Full Circle: daemon failed to start: \(error)") }
+        lock.lock(); defer { lock.unlock() }
+        if quitting { return nil }
+        do { try p.run(); pid = p.processIdentifier; return ended } catch { NSLog("Full Circle: daemon failed to start: \(error)"); return nil }
     }
 
     func waitUntilReady(_ done: @escaping (Bool) -> Void) {
-        DispatchQueue.global().async {
+        Thread.detachNewThread {
             for _ in 0..<80 { if self.healthy() { DispatchQueue.main.async { done(true) }; return }; usleep(150_000) }
             DispatchQueue.main.async { done(false) }
         }
     }
 
-    func stop() { quitting = true; if ownsProcess { proc?.terminate() } }
+    /** End our daemon and its children. Safe to call from any thread, more than once. */
+    func stop() {
+        lock.lock(); quitting = true; let p = pid; lock.unlock()
+        if p > 0 { endProcesses([p], grace: 0.8) }
+    }
+}
+
+/**
+ * Quitting always ends the process. AppKit's own quit waits for work it queued on the shared thread
+ * pool, so one stuck system call could hold it forever. This runs on a plain thread beside it.
+ */
+enum Quit {
+    static let limit = 1.5
+    private static let lock = NSLock()
+    private static var begun = false
+
+    static func begin(_ daemon: Daemon, wait: Double = limit) {
+        lock.lock(); defer { lock.unlock() }
+        if begun { return }
+        begun = true
+        Thread.detachNewThread {
+            let until = Date().addingTimeInterval(wait)
+            daemon.stop()
+            Thread.sleep(until: until)
+            _exit(0)
+        }
+    }
+
+    /** `kill`, a shutdown script and Ctrl-C end the daemon too. The main thread isn't needed for it. */
+    static func onSignals(_ daemon: Daemon) {
+        guard pipe(&signalPipe) == 0 else { return }
+        for sig in [SIGTERM, SIGINT, SIGHUP] { signal(sig) { _ in var b: UInt8 = 1; _ = write(signalPipe[1], &b, 1) } }
+        Thread.detachNewThread {
+            var b: UInt8 = 0
+            while read(signalPipe[0], &b, 1) != 1 { if errno != EINTR { return } }
+            begin(daemon, wait: 0)
+        }
+    }
+}
+var signalPipe: [Int32] = [-1, -1]
+
+/** Every way to quit (menu, Dock, log out, AppleScript) lands in terminate. */
+final class FullCircleApp: NSApplication {
+    override func terminate(_ sender: Any?) {
+        if let a = delegate as? App { Quit.begin(a.daemon) }
+        super.terminate(sender)
+    }
 }
 
 final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate {
@@ -103,6 +225,12 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
     let perms = Perms()
     let statusLine = NSMenuItem(title: "Starting…", action: nil, keyEquivalent: "")
     let needsLine = NSMenuItem(title: "", action: #selector(openApp), keyEquivalent: "")
+
+    /** AppKit refuses a Dock or log out quit while any dialog is open, so take that event ourselves. */
+    func applicationWillFinishLaunching(_ n: Notification) {
+        NSAppleEventManager.shared().setEventHandler(self, andSelector: #selector(quitEvent), forEventClass: AEEventClass(kCoreEventClass), andEventID: AEEventID(kAEQuitApplication))
+    }
+    @objc func quitEvent(_ e: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) { NSApp.terminate(nil) }
 
     func applicationDidFinishLaunching(_ n: Notification) {
         daemon.start()
@@ -225,15 +353,17 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
     @objc func syncNow() {
         URLSession.shared.dataTask(with: apiRequest("api/sync", method: "POST")) { _, _, _ in DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.refreshStatus() } }.resume()
     }
-    /** Quitting cuts every connected AI off, so say so once before it happens. */
+    /** Quitting cuts every connected AI off, so say so the first time. After that, just quit. */
     @objc func quit() {
+        let d = UserDefaults.standard
+        if d.bool(forKey: "quitExplained") { return NSApp.terminate(nil) }
         let a = NSAlert()
         a.messageText = "Quit Full Circle?"
         a.informativeText = "Your connected AIs can't read your memory until you open it again. To keep it running, close the window instead. It stays in the menu bar."
         a.addButton(withTitle: "Quit")
         a.addButton(withTitle: "Cancel")
         NSApp.activate(ignoringOtherApps: true)
-        if a.runModal() == .alertFirstButtonReturn { NSApp.terminate(nil) }
+        if a.runModal() == .alertFirstButtonReturn { d.set(true, forKey: "quitExplained"); NSApp.terminate(nil) }
     }
 
     @objc func openHelp() { NSWorkspace.shared.open(URL(string: "https://github.com/Full-Circle-Memory/full-circle/blob/main/SUPPORT.md")!) }
@@ -367,7 +497,11 @@ final class Perms: NSObject, WKScriptMessageHandlerWithReply {
         }
     }
 
-    /** AppleEvents consent for one app. Blocks while macOS shows the prompt when ask is true. */
+    /**
+     * AppleEvents consent for one app. Blocks while macOS shows the prompt when ask is true.
+     * The reply arrives on the shared thread pool, so never call this from there: enough calls at
+     * once fill the pool, none can finish, and the whole app (quitting too) hangs.
+     */
     static func automation(_ bundle: String, ask: Bool) -> String {
         var addr = AEAddressDesc()
         let id = Array(bundle.utf8)
@@ -391,18 +525,61 @@ final class Perms: NSObject, WKScriptMessageHandlerWithReply {
         }
     }
 
-    /** Full Perms object. Runs off the main thread; calls back on main. */
+    // One queue per app: a target that never answers (Messages does this) holds up only itself.
+    private static let checkQueues = Dictionary(uniqueKeysWithValues: automationTargets.map { ($0.key, DispatchQueue(label: "oc.perms.check.\($0.key)")) })
+    private static let askQueues = Dictionary(uniqueKeysWithValues: automationTargets.map { ($0.key, DispatchQueue(label: "oc.perms.ask.\($0.key)")) })
+    private static let snapQueue = DispatchQueue(label: "oc.perms.snapshot")
+    // On the main thread only.
+    private static var waiting: [([String: Any]) -> Void] = []
+    private static var reading = false
+    // Under autoLock.
+    private static let autoLock = NSLock()
+    private static var autoKnown = Dictionary(uniqueKeysWithValues: automationTargets.map { ($0.key, "unknown") })
+    private static var autoBusy: Set<String> = []
+
+    /** Consent for every automation target. One that is slow or stuck keeps its last known answer. */
+    private static func automations() -> [String: String] {
+        let group = DispatchGroup()
+        for t in automationTargets {
+            autoLock.lock()
+            let free = autoBusy.insert(t.key).inserted
+            autoLock.unlock()
+            guard free else { continue } // still waiting for macOS from an earlier read
+            checkQueues[t.key]!.async(group: group) {
+                let a = automation(t.bundle, ask: false)
+                autoLock.lock(); autoKnown[t.key] = a; autoBusy.remove(t.key); autoLock.unlock()
+            }
+        }
+        _ = group.wait(timeout: .now() + 2)
+        autoLock.lock(); defer { autoLock.unlock() }
+        return autoKnown
+    }
+
+    /**
+     * Full Perms object. Call on main; it reads off the main thread and calls back on main. One read
+     * runs at a time. Everyone who asks meanwhile shares the next one, so a burst costs two reads.
+     */
     static func snapshot(_ done: @escaping ([String: Any]) -> Void) {
-        DispatchQueue.global(qos: .userInitiated).async {
-            var auto: [String: String] = [:]
-            for t in automationTargets { auto[t.key] = automation(t.bundle, ask: false) }
+        waiting.append(done)
+        if !reading { read() }
+    }
+
+    private static func read() {
+        reading = true
+        let callers = waiting
+        waiting = []
+        snapQueue.async {
             var p: [String: Any] = [
                 "fda": fda(), "contacts": contacts(), "calendar": eventKit(.event), "reminders": eventKit(.reminder),
-                "photos": photos(), "automation": auto, "loginItem": loginItem(),
+                "photos": photos(), "automation": automations(), "loginItem": loginItem(),
             ]
             notifications { n in
                 p["notifications"] = n
-                DispatchQueue.main.async { done(p) }
+                DispatchQueue.main.async {
+                    reading = false
+                    if !waiting.isEmpty { read() }
+                    for c in callers { c(p) }
+                }
             }
         }
     }
@@ -473,10 +650,14 @@ final class Perms: NSObject, WKScriptMessageHandlerWithReply {
         default:
             guard key.hasPrefix("automation:"), let t = Self.automationTargets.first(where: { "automation:" + $0.key == key }) else { return main() }
             launchHidden(t.bundle, t.path) {
-                DispatchQueue.global(qos: .userInitiated).async {
-                    if Self.automation(t.bundle, ask: true) == "denied" { DispatchQueue.main.async { self.openPane("automation") } }
-                    main()
+                // Answer once: when the prompt is settled, or after a minute if macOS never comes back.
+                var answered = false
+                let answer = { if !answered { answered = true; done() } }
+                Self.askQueues[t.key]!.async {
+                    let denied = Self.automation(t.bundle, ask: true) == "denied"
+                    DispatchQueue.main.async { if denied { self.openPane("automation") }; answer() }
                 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 60, execute: answer)
             }
         }
     }
@@ -526,7 +707,8 @@ final class Perms: NSObject, WKScriptMessageHandlerWithReply {
             if Self.eventKit(.reminder) == "notDetermined" { keys.append("reminders") }
             if Self.photos() == "notDetermined" { keys.append("photos") }
             if note == "notDetermined" { keys.append("notifications") }
-            for t in Self.automationTargets where Self.automation(t.bundle, ask: false) != "granted" && Self.automation(t.bundle, ask: false) != "denied" { keys.append("automation:" + t.key) }
+            let auto = Self.automations()
+            for t in Self.automationTargets where auto[t.key] != "granted" && auto[t.key] != "denied" { keys.append("automation:" + t.key) }
             if Self.fda() != "granted" { keys.append("fda") }
             DispatchQueue.main.async { self.chain(keys) }
         }
@@ -584,9 +766,10 @@ final class Perms: NSObject, WKScriptMessageHandlerWithReply {
     }
 }
 
-let app = NSApplication.shared
 let delegate = App()
+let app = FullCircleApp.shared
 app.delegate = delegate
+Quit.onSignals(delegate.daemon)
 app.setActivationPolicy(.regular)
 let menu = NSMenu(), item = NSMenuItem(); menu.addItem(item)
 let sub = NSMenu()

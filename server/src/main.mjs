@@ -122,4 +122,23 @@ server.on("error", (e) => {
   console.error(e.code === "EADDRINUSE" ? `Port ${PORT} is busy: is Full Circle already running?` : e);
   process.exit(1);
 });
-for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => process.exit(0));
+
+// Going down takes our helpers (octool, claude, codex) along. Inside the app we lead our own process
+// group, so one signal reaches them all, and the SIGKILL after it ends a sync that won't stop.
+let leaving = false;
+function leave() {
+  if (leaving) return;
+  leaving = true;
+  try {
+    process.kill(-process.pid, "SIGTERM");
+  } catch {
+    process.exit(0); // not a group leader (started from a shell)
+  }
+  setTimeout(() => process.kill(-process.pid, "SIGKILL"), 250);
+}
+for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, leave);
+// The Mac app holds the other end of stdin. It closes when the app goes, even on a force quit.
+if (process.env.OC_PARENT_PIPE === "1") {
+  delete process.env.OC_PARENT_PIPE;
+  process.stdin.on("end", leave).on("error", leave).resume();
+}

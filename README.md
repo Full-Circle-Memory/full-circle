@@ -16,10 +16,13 @@ reads to its own provider, under its own privacy policy. No account or API key n
 
 ## Quick start
 
-**Requirements:** macOS 13 or later, a Mac with Apple silicon.
+**Requirements:** macOS 13.5 or later, a Mac with Apple silicon.
 
-**Install.** Signed downloads are not out yet. Until they are, build the app from source. You
-need [Node 24](https://nodejs.org) and the Xcode command line tools. Run each step in Terminal.
+**Install.** [Download the latest release](https://github.com/Full-Circle-Memory/full-circle/releases/latest),
+open the DMG, drag Full Circle to Applications and open it. The app is signed and notarized by Apple.
+
+**Or build it from source.** You need [Node 24](https://nodejs.org) and the Xcode command line
+tools. Run each step in Terminal.
 
 1. Install the Xcode command line tools (skip if you have them):
 
@@ -131,7 +134,7 @@ Click Connect an AI on Home, pick the app, do its one step:
 
 ## Build from source
 
-Needs macOS 13+, Node 24+ and the Xcode command line tools.
+Needs macOS 13.5+, Node 24+ and the Xcode command line tools.
 
 ```bash
 git clone https://github.com/Full-Circle-Memory/full-circle.git

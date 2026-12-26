@@ -42,36 +42,13 @@ footer { padding: 50px 0 }
 
 /* Hero */
 header, .hero { background: var(--sun) }
-.hero { text-align: center; padding: clamp(48px, 4.6vw, 80px) 0 clamp(85px, 7.5vw, 130px) }
+.hero { text-align: center; padding: clamp(48px, 4.6vw, 80px) 0 clamp(16px, 1.5vw, 28px) }
 .hero .lead { margin: 24px auto 28px }
 .hero .note { margin-top: 14px }
-.story { width: min(85%, 1210px); margin: clamp(48px, 4.2vw, 80px) auto 0; display: grid; grid-template-columns: 24% 44% 24%; justify-content: space-between; align-items: center; font-size: min(1.46vw, 21px); text-align: left }
-.chat, .scrap { box-shadow: 0 1.3em 2em -.94em #68480030, 0 3px 5px #66440010 }
-.scrap { position: relative; padding: 1em 1.1em; border-radius: 1.2em; background: #fff }
-.source, .sources, .sources span { display: flex; align-items: center; gap: .5em }
-.source { font-size: .78em; font-weight: 590; letter-spacing: -.02em }
-.source img { width: 1.6em; border-radius: 23% }
-.invite { transform: rotate(-9deg) translateY(-.35em); overflow: hidden; padding-bottom: 0; background: #fffdf4 }
-.invite h2 { font-size: 1.55em; margin: .52em 0 .12em; letter-spacing: -.04em }
-.invite p { font-weight: 510; font-size: .89em }
-.drawing { margin: .5em -1.2em -.1em; width: calc(100% + 2.4em) }
-.texts { grid-column: 3; grid-row: 1; padding-bottom: 2.8em; transform: rotate(9deg) }
-.sender { margin: 1.05em 0 .35em .6em; color: #636363; font-size: .72em; letter-spacing: -.01em }
-.incoming, .sent { width: fit-content; padding: .5em .75em; font-size: .93em; line-height: 1.2; letter-spacing: -.03em; font-weight: 480 }
-.incoming { max-width: 94%; border-radius: 1.15em 1.15em 1.15em .18em; background: #eeeff1 }
-.sent { margin: .5em 0 0 auto; border-radius: 1.15em 1.15em .18em 1.15em; background: #0875ef; color: #fff }
-.slice { position: absolute; width: 51%; bottom: -12%; left: -4%; transform: rotate(-20deg) }
-.chat { padding: 1em 1.53em 1.45em; border-radius: 1.65em; background: #fff }
-.picker { display: flex; width: fit-content; margin: auto; padding: 4px; border-radius: 40px; background: #f1f1ef; font-size: .78em }
-.picker button { padding: .57em 1.35em; border-radius: inherit; font-weight: 600; color: #626260 }
-.picker button[aria-pressed=true] { background: #fff; color: #111; box-shadow: 0 1px 4px #0002 }
-.question { width: fit-content; margin: 1.65em 0 1.25em auto; padding: .8em 1.1em; border-radius: 1.4em; background: #f3f3f2; font-size: .91em; letter-spacing: -.032em }
-#answer { min-height: 2.64em; font-size: 1.16em; line-height: 1.32; font-weight: 510; letter-spacing: -.03em; text-wrap: pretty }
-.sources { flex-wrap: wrap; gap: 4px 16px; color: #595959; font-size: 15px; font-weight: 500; letter-spacing: -.014em }
-.sources img { width: 22px }
-.apps img, .sources img, .from img, .rows img { border-radius: 23% }
-.chat .sources { margin-top: 1.25em; font-size: .72em }
-.chat .sources img { width: 1.4em }
+.flow { background: var(--sun); padding: 0 0 clamp(60px, 6vw, 110px) }
+.flow iframe { display: block; width: min(90%, 1210px); margin: 0 auto; aspect-ratio: 16 / 9; height: auto; border: 0; pointer-events: none }
+.flow .tall-only { display: none; aspect-ratio: 4 / 5 }
+.apps img, .from img, .rows img { border-radius: 23% }
 
 /* Colour blocks */
 .how, .asks, .reads, .own { padding: clamp(80px, 8vw, 130px) 0 }
@@ -82,6 +59,13 @@ header, .hero { background: var(--sun) }
 .how p { font-size: 20px; line-height: 1.35 }
 .note, .how p, .price { text-wrap: balance }
 
+.carry { padding: clamp(80px, 8vw, 130px) 0; background: #fff }
+.carry .lead { max-width: 30em; margin-top: 22px; font-size: clamp(20px, 1.6vw, 24px); line-height: 1.35; color: var(--soft); text-wrap: balance }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: clamp(44px, 4.4vw, 70px) }
+.pair li { display: flex; flex-direction: column; padding: 26px 26px 28px; border-radius: 32px; background: #f3f3f1; font-size: 19px; line-height: 1.35; font-weight: 480 }
+.pair li:last-child { background: var(--sun) }
+.when { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; font-size: 16px; font-weight: 620; letter-spacing: -.02em }
+.when img { width: 30px; border-radius: 23% }
 .chats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: clamp(84px, 7.4vw, 112px) }
 .chats li { position: relative; display: flex; flex-direction: column; padding: 60px 26px 28px; border-radius: 32px; background: #f3f3f1; font-size: 19px; line-height: 1.35; font-weight: 480 }
 .chats li > img { position: absolute; left: 26px; bottom: calc(100% - 44px); width: 118px; height: 92px; object-fit: contain; object-position: left bottom }
@@ -181,7 +165,6 @@ details:first-child summary { padding-top: 8px }
 
 @media (max-width: 1000px) {
   nav, footer { gap: 20px }
-  .story { width: 90%; font-size: 1.57vw }
   .how ol { gap: 28px }
   .chats { gap: 16px }
   .chats li { padding: 56px 18px 22px; font-size: 17px }
@@ -205,14 +188,6 @@ details:first-child summary { padding-top: 8px }
   .hero { padding: 34px 0 64px }
   .hero .lead { width: 90%; max-width: 510px }
   .hero .lead br { display: none }
-  .story { width: min(90%, 480px); grid-template-columns: 1fr 1fr; gap: 0 7%; margin-top: 44px; font-size: min(3.35vw, 17px) }
-  .texts { grid-column: 2; transform: rotate(6deg) translateX(-1%); padding-bottom: 3.2em }
-  .invite { transform: rotate(-6deg) translateX(1%) }
-  .slice { left: 4%; bottom: -4% }
-  .chat { position: relative; grid-column: 1 / -1; margin-top: 14px; padding: 16px 20px 21px; border-radius: 24px; font-size: 17px }
-  .picker { font-size: 15px }
-  .question { margin: 1.15em 0 1.15em auto; font-size: 16px }
-  .chat .sources { font-size: 14px }
   .how, .asks, .reads, .own { padding: 68px 0 }
   .how ol { grid-template-columns: 1fr; gap: 34px; margin-top: 38px }
   .how li { display: grid; grid-template-columns: 84px 1fr; column-gap: 12px; align-items: center }
@@ -220,6 +195,9 @@ details:first-child summary { padding-top: 8px }
   .how h3 { align-self: end; margin-bottom: 6px }
   .how p { align-self: start; font-size: 18px }
   .chats { grid-template-columns: 1fr; gap: 64px; margin-top: 78px }
+  .pair { grid-template-columns: 1fr; gap: 16px }
+  .carry { padding: 68px 0 }
+  .pair li { padding: 22px 20px 24px; border-radius: 28px; font-size: 18px }
   .chats li { padding: 54px 20px 24px; border-radius: 28px; font-size: 18px }
   .ask { max-width: 100% }
   .from b { flex-basis: auto }
@@ -247,6 +225,8 @@ details:first-child summary { padding-top: 8px }
   footer .brand { width: 100%; justify-content: start }
 }
 @media (max-width: 570px) {
+  .flow .wide-only { display: none }
+  .flow .tall-only { display: block; width: 100% }
   header nav { width: 92%; gap: 8px }
   nav .brand .mark { height: 22px }
   nav .brand .word { height: 18px }
@@ -255,13 +235,6 @@ details:first-child summary { padding-top: 8px }
   h1 { font-size: 16.4vw; line-height: .94 }
   h2 { font-size: 11.8vw }
   .hero .lead { margin-top: 20px; max-width: 375px }
-  .source { font-size: .91em }
-  .invite h2 { font-size: 1.38em }
-  .invite p, .incoming, .sent { font-size: 1em }
-  .incoming { max-width: 100% }
-  .sender { font-size: .85em }
-  .chat { margin-top: 18px; padding: 14px 16px 19px }
-  #answer { font-size: 18px }
   .apps li { gap: 9px; font-size: 13px; letter-spacing: -.03em }
   .apps img { width: 64px; height: 64px }
   .reads .wide > img { width: 96px; top: -8px }

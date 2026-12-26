@@ -1,31 +1,3 @@
-// The opening chat: same question, either AI.
-const picker = document.querySelectorAll('.picker button');
-const answer = document.querySelector('#answer');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const answers = {
-  ChatGPT: 'Your lemon cake. You told Maya you’d bring it to the picnic at 1 pm.',
-  Claude: 'You promised Maya your lemon cake. The picnic starts at 1 pm.'
-};
-
-function show(ai, animate) {
-  picker.forEach(button => button.setAttribute('aria-pressed', button.textContent === ai));
-  answer.replaceChildren(...answers[ai].split(' ').map((word, i) => {
-    const span = document.createElement('span');
-    span.textContent = word + ' ';
-    if (animate && !reduced.matches) span.animate({opacity: [0, 1]}, {duration: 130, delay: i * 38, fill: 'backwards'});
-    return span;
-  }));
-}
-
-picker.forEach(button => button.addEventListener('click', () => {
-  if (button.getAttribute('aria-pressed') === 'true') return;
-  const url = new URL(location.href);
-  url.searchParams.set('ai', button.textContent.toLowerCase());
-  history.replaceState(null, '', url);
-  show(button.textContent, true);
-}));
-show(new URLSearchParams(location.search).get('ai') === 'claude' ? 'Claude' : 'ChatGPT');
-
 // The switches. Flip one and the next read is let in or blocked.
 const apps = {
   calendar: ['Calendar', 'applecalendar'],

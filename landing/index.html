@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Full Circle for Mac: stop repeating yourself to AI</title>
-  <meta name="description" content="Full Circle lets ChatGPT and Claude read the apps you choose on your Mac. Free to download.">
+  <meta name="description" content="Full Circle lets ChatGPT and Claude see each other’s chats, plus the apps you choose on your Mac. Free to download.">
   <meta property="og:site_name" content="Full Circle">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Full Circle for Mac: stop repeating yourself to AI">
-  <meta property="og:description" content="Full Circle lets ChatGPT and Claude read the apps you choose on your Mac. Free to download.">
+  <meta property="og:description" content="Full Circle lets ChatGPT and Claude see each other’s chats, plus the apps you choose on your Mac. Free to download.">
   <meta property="og:url" content="https://fullcirclememory.com/">
   <link rel="icon" href="favicon.svg">
   <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
@@ -28,31 +28,33 @@
   <main>
     <section class="hero">
       <h1>Stop repeating yourself to&nbsp;AI.</h1>
-      <p class="lead">Every new chat starts from zero.<br> Full&nbsp;Circle lets ChatGPT and Claude read the apps you choose on your Mac.</p>
+      <p class="lead">Every new chat starts from zero.<br> Full&nbsp;Circle lets ChatGPT and Claude see each other’s chats,<br> plus the apps you choose on your&nbsp;Mac.</p>
       <a class="cta big" href="https://github.com/Full-Circle-Memory/full-circle/releases/latest">Download for Mac</a>
       <p class="note">Free to start.</p>
-      <div class="story" aria-label="Example using Calendar and Messages">
-        <article class="scrap invite">
-          <div class="source"><img src="icons/applecalendar.webp" alt="">Calendar</div>
-          <h2>Maya’s picnic</h2>
-          <p>Sunday at 1 pm</p>
-          <img class="drawing" src="art/picnic.svg" alt="">
-        </article>
-        <article class="scrap texts">
-          <div class="source"><img src="icons/imessage.webp" alt="">Messages</div>
-          <p class="sender">Maya</p>
-          <p class="incoming">Can you bring your lemon cake?</p>
-          <p class="sent">You got it!</p>
-          <img class="slice" src="art/cake.svg" alt="">
-        </article>
-        <div class="chat">
-          <div class="picker" role="group" aria-label="Choose an AI for this example">
-            <button aria-pressed="true">ChatGPT</button><button aria-pressed="false">Claude</button>
-          </div>
-          <p class="question">What did I promise to bring on Sunday?</p>
-          <p id="answer" aria-live="polite">Your lemon cake. You told Maya you’d bring it to the picnic at 1 pm.</p>
-          <div class="sources"><span><img src="icons/applecalendar.webp" alt="">Calendar</span><span><img src="icons/imessage.webp" alt="">Messages</span></div>
-        </div>
+    </section>
+
+    <section class="flow" aria-label="Your apps flow into Full Circle, then out to every AI">
+      <iframe class="wide-only" src="anim/flow2d.html?layout=landscape" title="Your apps flow into Full Circle, then out to every AI" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+      <iframe class="tall-only" src="anim/flow2d.html?layout=portrait" title="Your apps flow into Full Circle, then out to every AI" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+    </section>
+
+    <section class="carry" aria-label="A chat that moves from Claude to ChatGPT">
+      <div class="wide">
+        <h2>Switch AIs. Keep the&nbsp;conversation.</h2>
+        <p class="lead">ChatGPT can read your Claude chats, and Claude can read your ChatGPT chats. No copying, no starting&nbsp;over.</p>
+        <ol class="pair">
+          <li>
+            <p class="when"><img src="icons/claude.webp" alt="">Claude, Tuesday</p>
+            <p class="ask">Help me plan 4 days in Lisbon. Keep it under $2,000.</p>
+            <p class="reply">Here’s a plan. Alfama first, Sintra on day 3, and a stay near the river.</p>
+          </li>
+          <li>
+            <p class="when"><img src="icons/chatgpt.webp" alt="">ChatGPT, Friday</p>
+            <p class="ask">Find a hotel for my trip.</p>
+            <p class="reply">For Lisbon, near the river and inside the $2,000 you set with Claude. Here are three.</p>
+            <div class="from"><b>From</b><span><img src="icons/claude.webp" alt="">Claude chat, Tuesday</span></div>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -61,7 +63,7 @@
         <h2>Set it up once.</h2>
         <ol>
           <li><h3>Download the app</h3><p>Drag it to Applications and open it.</p></li>
-          <li><h3>Turn on your apps</h3><p>Start with one or two. Add more later.</p></li>
+          <li><h3>Bring your chats</h3><p>Add your ChatGPT and Claude history. Then any apps you want.</p></li>
           <li><h3>Connect your AI</h3><p>Then ask in the chat you already use.</p></li>
         </ol>
       </div>

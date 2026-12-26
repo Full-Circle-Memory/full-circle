@@ -18,9 +18,10 @@ stays the same across rebuilds.
 4. ad-hoc, with a loud warning (grants reset on every rebuild)
 
 It signs `node` (`com.onecontext.node`) and `octool` (`com.onecontext.octool`), then the app
-(`com.onecontext.app`) with `--timestamp=none` and the hardened runtime (`--options runtime`). node gets
+(`com.onecontext.app`) with the hardened runtime (`--options runtime`). node gets
 only `native/macos/node.entitlements` (JIT); the app gets `native/macos/app.entitlements` (the privacy
-prompts it asks for). Then it runs `codesign --verify --deep --strict`.
+prompts it asks for). Developer ID builds get Apple's secure timestamp, which notarization needs. Other
+builds use `--timestamp=none`, so they work offline. Then it runs `codesign --verify --deep --strict`.
 
 ## Checking the identity
 
@@ -33,6 +34,13 @@ certificate 1[field.1.2.840.113635.100.6.2.1] /* exists */
 ```
 
 Two rebuilds produced the same DR. Check with `codesign -d -r- "Full Circle.app"`.
+
+## Public releases
+
+Releases are signed with a "Developer ID Application" certificate through `scripts/release-dmg.sh`, then
+notarized with `scripts/release-notarize.sh`. See [RELEASE.md](RELEASE.md). The Developer ID has a
+different DR than Apple Development, so a Mac that moves from a local build to a release grants each
+permission once more.
 
 ## Notes
 
