@@ -9,6 +9,7 @@ import Photos
 import UserNotifications
 import ServiceManagement
 import CoreServices
+import Sparkle
 
 let PORT = 47615
 let BASE = URL(string: "http://127.0.0.1:\(PORT)/")!
@@ -217,13 +218,19 @@ final class FullCircleApp: NSApplication {
     }
 }
 
-final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate {
+final class App: NSObject, NSApplicationDelegate, NSMenuItemValidation, WKNavigationDelegate, WKUIDelegate {
     var window: NSWindow!
     var web: WKWebView!
     let splash = Splash()
     var status: NSStatusItem!
     let daemon = Daemon()
     let perms = Perms()
+    /**
+     * Sparkle: checks the feed once a day, asks before it installs, and only takes a feed and a download
+     * signed with our key. It quits us like the Dock does, so the daemon stops before the app is
+     * replaced, and the new app starts its own. Settings are the SU keys in build.sh.
+     */
+    let updates = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
     let statusLine = NSMenuItem(title: "Starting…", action: nil, keyEquivalent: "")
     let needsLine = NSMenuItem(title: "", action: #selector(openApp), keyEquivalent: "")
 
@@ -250,6 +257,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         perms.refreshLoginItem()
         perms.firstLaunch()
         perms.askAll()
+        updates.startUpdater()
         // Watch for grants made in System Settings: poll while our window is key, and on activation.
         Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in if self.window.isKeyWindow { self.perms.refresh() } }
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in self.perms.refresh() }
@@ -313,9 +321,22 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         m.addItem(withTitle: "Sync Now", action: #selector(syncNow), keyEquivalent: "r").target = self
         m.addItem(withTitle: "Permissions…", action: #selector(grantAccess), keyEquivalent: "").target = self
         m.addItem(withTitle: "Help & Feedback…", action: #selector(openHelp), keyEquivalent: "").target = self
+        m.addItem(updateItem())
         m.addItem(.separator())
         m.addItem(withTitle: "Quit Full Circle", action: #selector(quit), keyEquivalent: "q").target = self
         status.menu = m
+    }
+
+    /** Sparkle greys this out while a check is running. */
+    func updateItem() -> NSMenuItem {
+        let i = NSMenuItem(title: "Check for Updates…", action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "")
+        i.target = updates
+        return i
+    }
+    @objc func toggleDailyCheck() { updates.updater.automaticallyChecksForUpdates.toggle() }
+    func validateMenuItem(_ i: NSMenuItem) -> Bool {
+        if i.action == #selector(toggleDailyCheck) { i.state = updates.updater.automaticallyChecksForUpdates ? .on : .off }
+        return true
     }
 
     /** Pull a small status summary from the daemon for the menu bar. */
@@ -833,6 +854,9 @@ app.setActivationPolicy(.regular)
 let menu = NSMenu(), item = NSMenuItem(); menu.addItem(item)
 let sub = NSMenu()
 sub.addItem(withTitle: "About Full Circle", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+sub.addItem(delegate.updateItem())
+sub.addItem(withTitle: "Check for Updates Daily", action: #selector(App.toggleDailyCheck), keyEquivalent: "").target = delegate
+sub.addItem(.separator())
 sub.addItem(withTitle: "Hide Full Circle", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
 sub.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
 sub.addItem(withTitle: "Quit Full Circle", action: #selector(App.quit), keyEquivalent: "q").target = delegate

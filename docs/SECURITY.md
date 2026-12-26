@@ -206,6 +206,12 @@ Details in [CONNECTORS.md](CONNECTORS.md). Tests: `test/oauth.test.mjs`.
 - Privacy grants survive a rebuild only when the app is signed with a stable identity (an Apple
   Development or Developer ID certificate). Ad-hoc builds get a new signature each time, and
   macOS drops their grants. See [SIGNING.md](SIGNING.md).
+- Updates come from GitHub releases through Sparkle. The feed and the download must both be signed with
+  our Ed25519 key, and the download is checked before it is opened. A changed feed or DMG is refused.
+  The app asks before it installs. Turn the daily check off with **Check for Updates Daily** in the app
+  menu.
+- Builds signed without an Apple team (ad-hoc or a local certificate) get `disable-library-validation`
+  on the app shell, or macOS would not load Sparkle. Release builds never have it.
 - Verify: `codesign -d --entitlements - "Full Circle.app/Contents/MacOS/node"` and
   `codesign -dv` (look for `flags=0x10000(runtime)`).
 
@@ -257,11 +263,13 @@ Be clear about these.
 | MCP answers | An AI you connected calls a tool | Items from sources that are on | The local AI client; its provider then sees what the client sends |
 | Web connector | It is on, and a web AI you signed in calls a tool | Items from the sources you picked for it | Claude's or ChatGPT's cloud, through your tunnel |
 | Peer sync | Two Macs paired | Every item from enabled sources on this Mac | The paired Mac, over the tailnet |
+| Update check | Once a day while the app runs, and when you choose Check for Updates | A request with the app's name and version, no data and no ID. GitHub sees your IP address, like any download | GitHub |
+| "Tell us it works" | Off until you switch it on in Settings. Then once, after an AI has read from a source | The app's version number. No ID, no names, no counts. The site saves the version and when it came, not your IP address | fullcirclememory.com |
 | Account server | If accounts are in use | No context data. Account details only | The account server |
 | Diagnostics | Only when the user copies and pastes them | Versions and source states, no user data | Wherever the user pastes them |
 | Activity export | Only when the user clicks Export | The activity log as CSV | `~/Downloads` on this Mac |
 
-Nothing else leaves the Mac. There is no telemetry and no automatic crash reporting.
+Nothing else leaves the Mac. There is no other telemetry and no automatic crash reporting.
 
 ## Findings (2026-12-21 audit)
 

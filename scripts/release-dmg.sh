@@ -14,7 +14,8 @@ esac
 [ "${1:-}" = --no-build ] || "$root/native/macos/build.sh" >/dev/null
 
 codesign --verify --deep --strict "$app"
-for f in "$app" "$app/Contents/MacOS/node" "$app/Contents/MacOS/octool"; do
+fw="$app/Contents/Frameworks/Sparkle.framework"
+for f in "$app" "$app/Contents/MacOS/node" "$app/Contents/MacOS/octool" "$fw" "$fw/Versions/B/Autoupdate" "$fw/Versions/B/Updater.app"; do
   info="$(codesign -dvv "$f" 2>&1)"
   for want in "flags=0x10000(runtime)" "Authority=Developer ID Application:" "Timestamp="; do
     [[ "$info" == *"$want"* ]] || { echo "$f: no $want" >&2; exit 1; }

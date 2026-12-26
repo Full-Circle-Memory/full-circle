@@ -1,0 +1,10 @@
+{
+  "name": "full-circle-site",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@vercel/blob": "^3.0.1"
+  }
+}

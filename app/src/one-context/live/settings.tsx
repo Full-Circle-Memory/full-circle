@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { RiExternalLinkLine, RiFolderOpenLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
+import { Switch } from "@/components/base/switch/switch";
 import { AlertDialog, Modal, ModalBody, ModalHeader } from "@/components/base/modal/modal";
 import { ago, api, bytes, num, useLive, type ActivityRow, type LiveState } from "./api";
 import { Card, Section, SourceIcon } from "./common";
@@ -86,6 +87,20 @@ function RecentReads({ st }: { st: LiveState }) {
   );
 }
 
+/** One anonymous note to the makers, off until switched on. The daemon sends it (server/src/ping.mjs). */
+function PingRow() {
+  const { data } = useLive<{ on: boolean; sent: boolean }>("/api/ping", ["settings"]);
+  if (!data) return null;
+  return (
+    <Row
+      label="Tell us it works"
+      sub={data.sent ? "Sent. It said your app version and nothing else." : "Sends your app version one time, after an AI has read from a source. Nothing about you or your memory."}
+    >
+      <Switch aria-label="Tell us it works" size="sm" isSelected={data.on} onChange={(on) => void api("/api/ping", { body: { on } }).catch(() => {})} />
+    </Row>
+  );
+}
+
 /** Settings sheet: the AI apps that can read your memory, where it lives, and how to wipe it. */
 export function SettingsSheet({ st, isOpen, onClose, reload }: { st: LiveState; isOpen: boolean; onClose: () => void; reload: () => void }) {
   const [wipe, setWipe] = useState(false);
@@ -106,6 +121,7 @@ export function SettingsSheet({ st, isOpen, onClose, reload }: { st: LiveState; 
               </Button>
             </Row>
             <RecentReads st={st} />
+            <PingRow />
             <Row label="Erase your memory" sub="Deletes everything Full Circle saved on this Mac, including chats and the read log. Your apps are not touched.">
               <Button size="small" variant="danger" onClick={() => setWipe(true)}>
                 Erase
@@ -118,7 +134,7 @@ export function SettingsSheet({ st, isOpen, onClose, reload }: { st: LiveState; 
         {multi && <MacsSection st={st} />}
 
         <p className="flex items-center gap-1 text-caption-1-regular text-text-tertiary">
-          Read-only on every source. Nothing leaves this Mac unless your AI app sends it.
+          Read-only on every source. What you save only leaves this Mac when your AI app sends it.
           <a href={`${REPO}/issues/new/choose`} target="_blank" rel="noopener" className="ms-auto flex items-center gap-1 text-text-secondary outline-none hover:text-text-primary">
             Report a problem <RiExternalLinkLine className="size-3" />
           </a>

@@ -26,7 +26,6 @@ if (!base) {
 base = new URL(base).origin;
 // The name is plain text in the pages. To change it, replace it there, then here.
 const BRAND = 'Full Circle', OLD = /one\s?context/i, SITE = 'https://fullcirclememory.com/';
-const DOWNLOAD = 'https://github.com/Full-Circle-Memory/full-circle/releases/latest';
 const CONNECT = ['https://chatgpt.com/plugins', 'https://claude.ai/customize/connectors'];
 const browser = await chromium.launch();
 try {
@@ -57,7 +56,7 @@ try {
       assert.ok(![check.title, check.text, ...check.meta].some(t => OLD.test(t)), 'old name on the page');
       assert.ok(check.meta.some(m => m.startsWith(SITE)));
       assert.ok(check.nav >= 10, `nav ${check.nav}`);
-      assert.ok(check.downloads.length && check.downloads.every(h => h === DOWNLOAD));
+      assert.ok(check.downloads.length && check.downloads.every(h => h === `${base}/dl?src=site`));
       if (name === 'index') {
         assert.deepEqual(await page.locator('.add a').evaluateAll(links => links.map(a => a.href)), CONNECT);
         const plug = page.locator('button[aria-pressed]');
@@ -74,4 +73,11 @@ try {
     assert.deepEqual(errors, []);
     await page.close();
   }
+  // A post's tags reach the download link, also after a click to another page.
+  const page = await browser.newPage();
+  await page.goto(`${base}/index.html?src=x&utm_campaign=demo-1&junk=1`);
+  await page.locator('.price-link').click();
+  await page.waitForURL('**/pricing.html?*');
+  const links = await page.locator('.cta', { hasText: 'Download' }).evaluateAll(all => all.map(a => a.href));
+  assert.ok(links.length && links.every(h => h === `${base}/dl?src=x&utm_campaign=demo-1`), links.join());
 } finally { await browser.close(); server.close() }

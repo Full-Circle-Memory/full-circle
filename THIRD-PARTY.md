@@ -32,6 +32,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Sparkle
+
+The Mac app updates itself with [Sparkle](https://sparkle-project.org), MIT License, Copyright (c)
+2006-2013 Andy Matuschak and others. The build downloads it, it isn't in this repo. The full license, with
+the parts Sparkle builds on, ships in the app as `Contents/Resources/Sparkle-LICENSE.txt`.
+
 ## Fonts
 
 - [Inter](https://github.com/rsms/inter), Copyright (c) 2016 The Inter Project Authors, SIL Open

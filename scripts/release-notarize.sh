@@ -1,7 +1,7 @@
 #!/bin/bash
 # Notarizes the app that scripts/release-dmg.sh built, staples it, packs it in a new DMG, then
-# notarizes and staples that too. Ends with Gatekeeper checks and dist/SHA256SUMS.txt. Uploads
-# to Apple's notary service only. Usage: scripts/release-notarize.sh
+# notarizes and staples that too. Ends with Gatekeeper checks, dist/SHA256SUMS.txt and the signed
+# update feed, dist/appcast.xml. Uploads to Apple's notary service only. Usage: scripts/release-notarize.sh
 # Needs a stored login once: xcrun notarytool store-credentials full-circle
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -33,4 +33,5 @@ for check in "execute|$app" "open|$dmg"; do
   echo "$out"
   [[ "$out" == *"source=Notarized Developer ID"* ]] || exit 1
 done
-cd "$root/dist" && shasum -a 256 "$(basename "$dmg")" > SHA256SUMS.txt && cat SHA256SUMS.txt
+(cd "$root/dist" && shasum -a 256 "$(basename "$dmg")" > SHA256SUMS.txt && cat SHA256SUMS.txt)
+"$root/scripts/release-appcast.sh"

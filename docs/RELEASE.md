@@ -13,18 +13,20 @@ Apple Developer account, GitHub admin rights, or both.
 
 ## Build and sign
 
-Two commands do everything below except the version bump. The DMG and its checksum land in `dist/`.
+Two commands do everything below except the version bump. The DMG, its checksum and the update feed
+land in `dist/`. Write `dist/release-notes-<version>.md` first: the update window shows it, down to the
+`**Install**` line.
 
 ```
 scripts/release-dmg.sh        # build, sign with the Developer ID, check, pack the DMG
-scripts/release-notarize.sh   # notarize and staple the app and the DMG, Gatekeeper check, SHA256SUMS.txt
+scripts/release-notarize.sh   # notarize and staple the app and the DMG, Gatekeeper check, SHA256SUMS.txt, appcast.xml
 ```
 
 - [x] **(owner)** Developer ID Application certificate in the build Mac's Keychain. See
       [SIGNING.md](SIGNING.md).
-- [ ] Bump `CFBundleShortVersionString` and `CFBundleVersion` in `native/macos/build.sh`, and
-      `version` in `package.json`, `app/package.json` and `server/package.json`. The git tag uses
-      the same number.
+- [ ] Bump `version` in `package.json`, `app/package.json` and `server/package.json`. The app takes its
+      number from the first one. The git tag uses the same number. It must be higher than the last
+      release, or installed apps won't see it.
 - [ ] Build with the Developer ID identity (`OC_SIGN_ID="Developer ID Application: ..."`),
       hardened runtime on, secure timestamp on (the release build must not pass
       `--timestamp=none`).
@@ -38,6 +40,42 @@ scripts/release-notarize.sh   # notarize and staple the app and the DMG, Gatekee
 - [ ] Make the DMG (app plus an Applications link). Sign, notarize and staple the DMG too.
 - [ ] Write SHA-256 checksums: `shasum -a 256 *.dmg > SHA256SUMS.txt`. Publish them with the
       release.
+
+- [ ] Sign the update feed: `scripts/release-appcast.sh` writes `dist/appcast.xml`. `release-notarize.sh`
+      runs it last, because the signature covers the stapled DMG. If the DMG changes, run it again.
+
+## Publish
+
+- [ ] **(owner)** `gh release create v<version> --latest --notes-file dist/release-notes-<version>.md
+      dist/Full-Circle-<version>.dmg dist/SHA256SUMS.txt dist/appcast.xml`
+- [ ] The release is marked Latest and has `appcast.xml`. Installed apps read
+      `releases/latest/download/appcast.xml`, so a Latest release without it breaks every update check.
+- [ ] `curl -fsSL https://github.com/Full-Circle-Memory/full-circle/releases/latest/download/appcast.xml`
+      names the new version, and **Check for Updates…** in the previous version offers it.
+
+- [ ] `curl -sI "https://fullcirclememory.com/dl?src=release-check" | grep -i location` names the new DMG. The
+      site finds it by name, so keep `Full-Circle-<version>.dmg` and the tag `v<version>` the same.
+
+## Updates
+
+The app updates itself with [Sparkle 2](https://sparkle-project.org). It checks once a day and asks
+before it installs. v0.1.1 and older have no updater, so those users download the next version by hand
+once.
+
+- The signing key is `~/.config/full-circle/sparkle-key` on the build Mac. The public half is
+  `SUPublicEDKey` in `native/macos/build.sh`. **(owner)** Keep a copy of the key somewhere safe. The app
+  refuses a feed or a DMG signed with any other key, so without it every user must reinstall by hand.
+- To try an update without a release, use a local feed:
+
+```
+OC_VERSION=9.9.9 scripts/release-dmg.sh
+OC_DOWNLOAD_BASE=http://127.0.0.1:8899 scripts/release-appcast.sh
+(cd dist && python3 -m http.server 8899 --bind 127.0.0.1)
+OC_FEED_URL=http://127.0.0.1:8899/appcast.xml OC_SIGN_ID="Developer ID Application: ..." native/macos/build.sh install
+```
+
+  Open the app and choose **Check for Updates…**. After, delete the test files from `dist/` and install a
+  normal build.
 
 ## Test on a clean Mac
 
@@ -64,7 +102,9 @@ Use a Mac (or a fresh macOS user) with no Node, no Xcode tools and no old Full C
 
 - [ ] Install the previous release, grant Full Disk Access, Contacts and Calendars, connect an
       AI.
-- [ ] Install the new release over it.
+- [ ] Update to the new release from **Check for Updates…**, and once by hand from the DMG.
+- [ ] The new version is running, one background service answers with the new version, and the login item
+      still opens the app.
 - [ ] Every privacy grant is still there, the connected AI still reads without reconnecting,
       and the index is intact.
 
@@ -102,8 +142,5 @@ These release gates are checked by hand today. Each one should become a CI test.
 
 ## Not built yet
 
-- **Auto-update** with Sparkle 2: an appcast, EdDSA-signed updates, and an update check in the
-  menu bar. Needs **(owner)** to host the appcast and hold the
-  signing key.
 - **Opt-in crash report submission.** Today the user copies diagnostics by hand. A future
   version could offer to send a crash report, off by default and shown before sending.
