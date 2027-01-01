@@ -89,7 +89,7 @@ function RecentReads({ st }: { st: LiveState }) {
 
 /** One anonymous note to the makers, off until switched on. The daemon sends it (server/src/ping.mjs). */
 function PingRow() {
-  const { data } = useLive<{ on: boolean; sent: boolean }>("/api/ping", ["settings"]);
+  const { data } = useLive<{ on: boolean; sent: boolean; ask: boolean }>("/api/ping", ["settings"]);
   if (!data) return null;
   return (
     <Row

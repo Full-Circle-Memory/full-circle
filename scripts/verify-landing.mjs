@@ -12,6 +12,7 @@ const root = fileURLToPath(new URL('../landing', import.meta.url));
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const server = createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost');
+  if (pathname === '/v') return res.writeHead(204).end(); // the visit counter is a Vercel function
   try {
     const file = pathname === '/' ? '/index.html' : pathname;
     const body = await readFile(root + file);

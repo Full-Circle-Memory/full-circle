@@ -28,7 +28,7 @@ test("nothing is sent until it is switched on", async () => {
   const { store, calls, ping } = setup();
   addAi(store);
   addSource(store);
-  assert.deepEqual(ping.status(), { on: false, sent: false });
+  assert.deepEqual(ping.status(), { on: false, sent: false, ask: true });
   await ping.check();
   assert.equal(calls.length, 0);
 });
@@ -50,7 +50,7 @@ test("it waits for a connected AI and a source, then says only the version, once
   assert.equal(calls.length, 1);
   assert.match(calls[0].url, /^https:\/\/site\.test\/ping\?v=\d+\.\d+\.\d+$/);
   assert.deepEqual(Object.keys(calls[0].opts).sort(), ["method", "signal"]);
-  assert.deepEqual(ping.status(), { on: true, sent: true });
+  assert.deepEqual(ping.status(), { on: true, sent: true, ask: false });
   ping.set(false);
   ping.set(true);
   await ping.check();
@@ -66,4 +66,50 @@ test("a try that fails is tried again", async () => {
   assert.equal(await ping.check(), false);
   assert.equal(await ping.check(), true);
   assert.equal(calls.length, 3);
+});
+
+test("the question shows once, only after a real AI connects, and either answer hides it for good", async () => {
+  const { store, calls, ping } = setup();
+  assert.equal(ping.status().ask, false); // no AI yet
+  addAi(store, "chat");
+  assert.equal(ping.status().ask, false); // the built-in chat doesn't count
+  addAi(store);
+  assert.equal(ping.status().ask, true);
+  ping.dismiss(); // "No thanks"
+  assert.deepEqual(ping.status(), { on: false, sent: false, ask: false });
+  await ping.check();
+  assert.equal(calls.length, 0); // saying no sends nothing
+  ping.set(false); // the Settings switch going off doesn't bring it back
+  assert.equal(ping.status().ask, false);
+});
+
+test("saying yes answers the question, and turning it off later doesn't ask again", () => {
+  const { store, ping } = setup();
+  addAi(store);
+  assert.equal(ping.status().ask, true);
+  ping.set(true); // "Tell us"
+  assert.deepEqual(ping.status(), { on: true, sent: false, ask: false });
+  ping.set(false);
+  assert.deepEqual(ping.status(), { on: false, sent: false, ask: false });
+});
+
+test("the route: No thanks changes nothing but the question, Tell us switches it on", async () => {
+  process.env.OC_NO_SYNC = "1";
+  const routes = (await import("../src/routes/ping.mjs")).default;
+  const { store } = setup();
+  const h = {};
+  routes({ store, on: (m, p, fn) => (h[`${m} ${p}`] = fn) });
+  const get = () => h["GET /api/ping"]();
+  const post = (body) => h["POST /api/ping"]({}, {}, body);
+  addAi(store); // no source, so nothing can send from here
+  assert.equal(get().ask, true);
+  assert.deepEqual(await post({ asked: true }), { on: false, sent: false, ask: false });
+  assert.equal(store.getSetting("ping_on", false), false);
+
+  const two = setup();
+  const h2 = {};
+  routes({ store: two.store, on: (m, p, fn) => (h2[`${m} ${p}`] = fn) });
+  addAi(two.store);
+  assert.deepEqual(await h2["POST /api/ping"]({}, {}, { on: true }), { on: true, sent: false, ask: false });
+  assert.deepEqual(await h2["POST /api/ping"]({}, {}, { on: false }), { on: false, sent: false, ask: false });
 });

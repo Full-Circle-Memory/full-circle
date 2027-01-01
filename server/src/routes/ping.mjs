@@ -6,7 +6,9 @@ export default function ({ on, store }) {
   const ping = createPing({ store });
   on("GET", "/api/ping", () => ping.status());
   on("POST", "/api/ping", async (p, q, body) => {
-    ping.set(body.on === true);
+    // {asked: true} is "No thanks" on the one-time question: it changes nothing else.
+    if (body?.asked === true) ping.dismiss();
+    if (body?.on !== undefined) ping.set(body.on === true);
     await ping.check();
     emit("settings");
     return ping.status();

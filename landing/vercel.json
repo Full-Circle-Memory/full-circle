@@ -1,7 +1,21 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/dl", "destination": "/api/dl" },
-    { "source": "/ping", "destination": "/api/ping" }
+    {
+      "source": "/dl",
+      "destination": "/api/dl"
+    },
+    {
+      "source": "/ping",
+      "destination": "/api/ping"
+    },
+    {
+      "source": "/feedback",
+      "destination": "/api/feedback"
+    },
+    {
+      "source": "/v",
+      "destination": "/api/v"
+    }
   ]
 }
